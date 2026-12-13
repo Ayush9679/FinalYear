@@ -1,0 +1,70 @@
+{
+  "environment": "loopback_only",
+  "external_email_sent": false,
+  "registration_http": 201,
+  "authentication_load": [
+    {
+      "requests": 3,
+      "concurrency": 1,
+      "statuses": {
+        "200": 3
+      },
+      "requests_per_second": 6.56,
+      "mean_ms": 152.19,
+      "median_ms": 146.47,
+      "max_ms": 165.14
+    },
+    {
+      "requests": 4,
+      "concurrency": 5,
+      "statuses": {
+        "200": 4
+      },
+      "requests_per_second": 7.34,
+      "mean_ms": 349.95,
+      "median_ms": 350.14,
+      "max_ms": 523.06
+    },
+    {
+      "requests": 4,
+      "concurrency": 10,
+      "statuses": {
+        "200": 4
+      },
+      "requests_per_second": 7.29,
+      "mean_ms": 344.65,
+      "median_ms": 339.96,
+      "max_ms": 530.72
+    }
+  ],
+  "verification": {
+    "resend_http": 202,
+    "superseded_token_http": 400,
+    "valid_token_http": 204,
+    "expired_token_http": 400,
+    "concurrent_consume_statuses": [
+      204,
+      400
+    ],
+    "reuse_http": 400,
+    "verified_in_user_response": true
+  },
+  "recovery": {
+    "known_email_http": 202,
+    "unknown_email_http": 202,
+    "weak_password_http": 422,
+    "reset_http": 204,
+    "expired_token_http": 400,
+    "concurrent_consume_statuses": [
+      204,
+      400
+    ],
+    "replay_http": 400,
+    "old_access_http": 401,
+    "old_refresh_http": 401,
+    "old_password_http": 401,
+    "new_password_http": 200
+  },
+  "temporary_account_deleted": true,
+  "checked_at_utc": "2026-11-27T16:35:23.004557+00:00"
+}

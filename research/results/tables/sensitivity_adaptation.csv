@@ -1,0 +1,10 @@
+threshold_percent,time_limit_percent,status,improvement_percent,current_score,replacement_score
+2,5,excess_travel_time,7.9999999999999964,1.0,0.92
+2,15,replace,7.9999999999999964,1.0,0.92
+2,25,replace,7.9999999999999964,1.0,0.92
+5,5,excess_travel_time,7.9999999999999964,1.0,0.92
+5,15,replace,7.9999999999999964,1.0,0.92
+5,25,replace,7.9999999999999964,1.0,0.92
+10,5,excess_travel_time,7.9999999999999964,1.0,0.92
+10,15,insufficient_improvement,7.9999999999999964,1.0,0.92
+10,25,insufficient_improvement,7.9999999999999964,1.0,0.92

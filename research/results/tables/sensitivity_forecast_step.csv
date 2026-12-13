@@ -1,0 +1,4 @@
+step_seconds,status,edge_ids,distance_m,duration_seconds,heat_exposure,pm25_exposure,heat_coverage,pm25_coverage,limited,runtime_ms,expanded_labels,reason
+30,available,"[4, 5]",295.5998416863052,246.333202,31.516410886035484,63.2923753274236,complete,complete,False,0.2497000004950678,4,
+60,available,"[4, 5]",295.5998416863052,246.333202,31.516410886035484,63.2923753274236,complete,complete,False,0.252599999839731,4,
+120,available,"[4, 5]",295.5998416863052,246.333202,31.516410886035484,63.2923753274236,complete,complete,False,0.25069999992410885,4,

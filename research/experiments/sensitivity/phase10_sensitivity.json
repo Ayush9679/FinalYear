@@ -1,0 +1,808 @@
+{
+  "config": {
+    "seed": 42,
+    "study_design": "one-factor-at-a-time deterministic synthetic fixture; no empirical inference",
+    "graph": "5-edge directed graph with a 195.57 m shortest path and 295.60 m green alternative",
+    "departure": "2026-06-01T08:00:00+00:00",
+    "default_speed_m_s": 1.2,
+    "detour_percent": [
+      0,
+      10,
+      25,
+      50
+    ],
+    "walking_speed_kmh": [
+      3,
+      4,
+      5
+    ],
+    "forecast_step_seconds": [
+      30,
+      60,
+      120
+    ],
+    "adaptation_min_improvement_percent": [
+      2,
+      5,
+      10
+    ],
+    "adaptation_max_extra_time_percent": [
+      5,
+      15,
+      25
+    ],
+    "environmental_time_series": "38C/1000Wm-2/100ug-m3 at departure, linearly declines to 20C/0Wm-2/5ug-m3 at +1 minute, then held constant",
+    "objective_weights": {
+      "time_dominant": {
+        "time": 0.8,
+        "heat": 0.1,
+        "pollution": 0.1
+      },
+      "heat_dominant": {
+        "time": 0.1,
+        "heat": 0.8,
+        "pollution": 0.1
+      },
+      "pollution_dominant": {
+        "time": 0.1,
+        "heat": 0.1,
+        "pollution": 0.8
+      },
+      "balanced": {
+        "time": 0.34,
+        "heat": 0.33,
+        "pollution": 0.33
+      },
+      "mixed_environmental": {
+        "time": 0.2,
+        "heat": 0.5,
+        "pollution": 0.3
+      }
+    },
+    "ehe_weights": {
+      "baseline": {
+        "thermal": 0.6,
+        "solar": 0.25,
+        "geography": 0.15
+      },
+      "thermal_emphasis": {
+        "thermal": 0.8,
+        "solar": 0.1,
+        "geography": 0.1
+      },
+      "solar_emphasis": {
+        "thermal": 0.25,
+        "solar": 0.6,
+        "geography": 0.15
+      },
+      "geography_emphasis": {
+        "thermal": 0.45,
+        "solar": 0.15,
+        "geography": 0.4
+      },
+      "geography_excluded": {
+        "thermal": 0.7,
+        "solar": 0.3,
+        "geography": 0
+      },
+      "solar_excluded": {
+        "thermal": 0.8,
+        "solar": 0,
+        "geography": 0.2
+      }
+    }
+  },
+  "synthetic_graph": {
+    "route_options": {
+      "short_route_edge_ids": [
+        1,
+        3
+      ],
+      "green_detour_edge_ids": [
+        4,
+        5
+      ]
+    },
+    "shortest_distance_m": 195.56775137117486
+  },
+  "detour_sensitivity": [
+    {
+      "detour_limit_percent": 0,
+      "shortest_distance_m": 195.56775137117486,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.3037000005861046,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "detour_limit_percent": 10,
+      "shortest_distance_m": 195.56775137117486,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.28839999959018314,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "detour_limit_percent": 25,
+      "shortest_distance_m": 195.56775137117486,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2890999994633603,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "detour_limit_percent": 50,
+      "shortest_distance_m": 195.56775137117486,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.35090000073978445,
+      "expanded_labels": 5,
+      "reason": null
+    }
+  ],
+  "walking_speed_sensitivity": [
+    {
+      "speed_kmh": 3,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 354.71981,
+      "heat_exposure": 27.548054198955008,
+      "pm25_exposure": 77.04976591864256,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2586999999039108,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "speed_kmh": 4,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 266.039858,
+      "heat_exposure": 31.377919411323322,
+      "pm25_exposure": 66.43423096097904,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.25970000024244655,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "speed_kmh": 5,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 212.831886,
+      "heat_exposure": 29.642275844969767,
+      "pm25_exposure": 64.62730864510807,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.22510000053443946,
+      "expanded_labels": 4,
+      "reason": null
+    }
+  ],
+  "forecast_step_sensitivity": [
+    {
+      "step_seconds": 30,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 31.516410886035484,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2497000004950678,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "step_seconds": 60,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 31.516410886035484,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.252599999839731,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "step_seconds": 120,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 31.516410886035484,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.25069999992410885,
+      "expanded_labels": 4,
+      "reason": null
+    }
+  ],
+  "objective_weight_sensitivity": [
+    {
+      "objective": "time_dominant",
+      "time": 0.8,
+      "heat": 0.1,
+      "pollution": 0.1,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.4055999997945037,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "objective": "heat_dominant",
+      "time": 0.1,
+      "heat": 0.8,
+      "pollution": 0.1,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 31.516410886035484,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.3403999999136431,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "objective": "pollution_dominant",
+      "time": 0.1,
+      "heat": 0.1,
+      "pollution": 0.8,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.3307999995740829,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "objective": "balanced",
+      "time": 0.34,
+      "heat": 0.33,
+      "pollution": 0.33,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.40530000023863977,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    {
+      "objective": "mixed_environmental",
+      "time": 0.2,
+      "heat": 0.5,
+      "pollution": 0.3,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.32899999951041536,
+      "expanded_labels": 5,
+      "reason": null
+    }
+  ],
+  "ehe_component_sensitivity": [
+    {
+      "component_weights": "baseline",
+      "thermal": 0.6,
+      "solar": 0.25,
+      "geography": 0.15,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 31.516410886035484,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2598000000944012,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "component_weights": "thermal_emphasis",
+      "thermal": 0.8,
+      "solar": 0.1,
+      "geography": 0.1,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 28.892396094206095,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.25379999988217605,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "component_weights": "solar_emphasis",
+      "thermal": 0.25,
+      "solar": 0.6,
+      "geography": 0.15,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 41.03199365889961,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.25629999981902074,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "component_weights": "geography_emphasis",
+      "thermal": 0.45,
+      "solar": 0.15,
+      "geography": 0.4,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 21.52721234694499,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2497000004950678,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "component_weights": "geography_excluded",
+      "thermal": 0.7,
+      "solar": 0.3,
+      "geography": 0,
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 37.233407816649695,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2776000001176726,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    {
+      "component_weights": "solar_excluded",
+      "thermal": 0.8,
+      "solar": 0,
+      "geography": 0.2,
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 23.265473920831017,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.25889999960782006,
+      "expanded_labels": 4,
+      "reason": null
+    }
+  ],
+  "temporal_counterexample": {
+    "scenario": "synthetic changing thermal conditions; static and temporal use same graph/departure",
+    "static_departure_selected": {
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 271.62187690440953,
+      "pm25_exposure": 271.62187690440953,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.4061999998157262,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    "temporal_pura_selected": {
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 31.516410886035484,
+      "pm25_exposure": 63.2923753274236,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.33400000029359944,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    "temporal_evaluator_on_selected_paths": {
+      "static_selected": {
+        "edge_ids": [
+          1,
+          3
+        ],
+        "distance_m": 195.56775137117486,
+        "duration_seconds": 162.973126,
+        "heat_exposure": 72.25718729652104,
+        "pm25_exposure": 56.1883137940149,
+        "coverage": {
+          "heat": "complete",
+          "pm25": "complete",
+          "pm10": "partial_or_unavailable"
+        }
+      },
+      "temporal_selected": {
+        "edge_ids": [
+          4,
+          5
+        ],
+        "distance_m": 295.5998416863052,
+        "duration_seconds": 246.333202,
+        "heat_exposure": 31.516410886035484,
+        "pm25_exposure": 63.2923753274236,
+        "coverage": {
+          "heat": "complete",
+          "pm25": "complete",
+          "pm10": "partial_or_unavailable"
+        }
+      }
+    },
+    "inputs": {
+      "times": [
+        "2026-06-01T08:00:00+00:00",
+        "2026-06-01T08:01:00+00:00",
+        "2026-06-01T10:00:00+00:00"
+      ],
+      "weather": [
+        {
+          "temperature_2m": 38,
+          "relative_humidity_2m": 50,
+          "shortwave_radiation": 1000
+        },
+        {
+          "temperature_2m": 20,
+          "relative_humidity_2m": 50,
+          "shortwave_radiation": 0
+        },
+        {
+          "temperature_2m": 20,
+          "relative_humidity_2m": 50,
+          "shortwave_radiation": 0
+        }
+      ],
+      "pm25": [
+        {
+          "pm2_5": 100
+        },
+        {
+          "pm2_5": 5
+        },
+        {
+          "pm2_5": 5
+        }
+      ],
+      "seed": 42
+    },
+    "static_route_edge_ids": [
+      1,
+      3
+    ],
+    "same_route": false
+  },
+  "temporal_controls": {
+    "constant_conditions": {
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 271.62187690440953,
+      "pm25_exposure": 271.62187690440953,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.36809999983233865,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    "constant_static_departure": {
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 271.62187690440953,
+      "pm25_exposure": 271.62187690440953,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.35769999976764666,
+      "expanded_labels": 5,
+      "reason": null
+    },
+    "cool_departure": {
+      "status": "available",
+      "edge_ids": [
+        4,
+        5
+      ],
+      "distance_m": 295.5998416863052,
+      "duration_seconds": 246.333202,
+      "heat_exposure": 0.0,
+      "pm25_exposure": 20.527766783771195,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.258100000792183,
+      "expanded_labels": 4,
+      "reason": null
+    },
+    "forecast_horizon_exhaustion": {
+      "status": "unavailable",
+      "edge_ids": null,
+      "distance_m": null,
+      "duration_seconds": null,
+      "heat_exposure": null,
+      "pm25_exposure": null,
+      "heat_coverage": "unavailable",
+      "pm25_coverage": "unavailable",
+      "limited": false,
+      "runtime_ms": 0.24359999952139333,
+      "expanded_labels": 3,
+      "reason": "no_feasible_label"
+    },
+    "detour_constrained": {
+      "status": "available",
+      "edge_ids": [
+        1,
+        3
+      ],
+      "distance_m": 195.56775137117486,
+      "duration_seconds": 162.973126,
+      "heat_exposure": 72.25718729652104,
+      "pm25_exposure": 56.1883137940149,
+      "heat_coverage": "complete",
+      "pm25_coverage": "complete",
+      "limited": false,
+      "runtime_ms": 0.2897000003940775,
+      "expanded_labels": 5,
+      "reason": null
+    }
+  },
+  "adaptation_sensitivity": [
+    {
+      "threshold_percent": 2,
+      "time_limit_percent": 5,
+      "status": "excess_travel_time",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 2,
+      "time_limit_percent": 15,
+      "status": "replace",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 2,
+      "time_limit_percent": 25,
+      "status": "replace",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 5,
+      "time_limit_percent": 5,
+      "status": "excess_travel_time",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 5,
+      "time_limit_percent": 15,
+      "status": "replace",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 5,
+      "time_limit_percent": 25,
+      "status": "replace",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 10,
+      "time_limit_percent": 5,
+      "status": "excess_travel_time",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 10,
+      "time_limit_percent": 15,
+      "status": "insufficient_improvement",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    },
+    {
+      "threshold_percent": 10,
+      "time_limit_percent": 25,
+      "status": "insufficient_improvement",
+      "improvement_percent": 7.9999999999999964,
+      "current_score": 1.0,
+      "replacement_score": 0.92
+    }
+  ],
+  "adaptation_control_status": {
+    "identical_route": "identical_route",
+    "missing_pollution": "coverage_unavailable",
+    "excess_time": "excess_travel_time",
+    "insignificant": "insufficient_improvement"
+  },
+  "interpretation": "All sensitivity/temporal results are deterministic mechanism tests on synthetic inputs. They are not genuine environmental efficacy estimates. Runtime is local fixture timing."
+}

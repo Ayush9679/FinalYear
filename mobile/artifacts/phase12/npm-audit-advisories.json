@@ -1,0 +1,20 @@
+[
+    {
+        "package":  "glob",
+        "direct":  false,
+        "advisory":  1244013,
+        "title":  "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+        "range":  "\u003e=9.0.0 \u003c=14.0.1",
+        "url":  "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+        "fixAvailable":  false
+    },
+    {
+        "package":  "minimatch",
+        "direct":  false,
+        "advisory":  1244623,
+        "title":  "minimatch has potential denial of service via globparts amplification",
+        "range":  "\u003e=7.0.0 \u003c11.0.1",
+        "url":  "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+        "fixAvailable":  false
+    }
+]

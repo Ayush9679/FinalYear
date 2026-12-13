@@ -1,0 +1,23 @@
+{
+  "source": "https://explore.openaq.org/locations/",
+  "locations": {
+    "17": ["R K Puram, Delhi - DPCC", "CPCB"],
+    "50": ["Punjabi Bagh, Delhi - DPCC", "CPCB"],
+    "235": ["Anand Vihar, New Delhi - DPCC", "CPCB"],
+    "5404": ["Pusa, Delhi - IMD", "CPCB"],
+    "5598": ["Sector 125, Noida - UPPCB", "CPCB"],
+    "5610": ["North Campus, DU, Delhi - IMD", "CPCB"],
+    "5616": ["Sector 62, Noida - IMD", "CPCB"],
+    "5622": ["NSIT Dwarka, Delhi - CPCB", "CPCB"],
+    "5650": ["IGI Airport T3, Delhi - IMD", "CPCB"],
+    "6358": ["Mandir Marg, New Delhi - DPCC", "CPCB"],
+    "6960": ["Patparganj, Delhi - DPCC", "CPCB"],
+    "8118": ["New Delhi", "AirNow", "US Public Domain"],
+    "8235": ["Jahangirpuri, Delhi - DPCC", "CPCB"],
+    "8239": ["Okhla Phase 2, Delhi - DPCC", "CPCB"],
+    "8472": ["Bawana, Delhi - DPCC", "CPCB"],
+    "8915": ["Wazirpur, Delhi - DPCC", "CPCB"],
+    "8917": ["Ashok Vihar, Delhi - DPCC", "CPCB"],
+    "10919": ["Sanjay Nagar, Ghaziabad - UPPCB", "CPCB"]
+  }
+}

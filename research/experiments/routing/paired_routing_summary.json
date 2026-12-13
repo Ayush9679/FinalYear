@@ -1,0 +1,324 @@
+{
+  "study": "Phase 8 retained static-at-departure versus temporal PURA paired benchmark",
+  "generated_at_utc": "2026-11-26T06:06:28.257800+00:00",
+  "source_path": "data\\raw\\routing-phase8\\comparable-benchmark\\results.json",
+  "source_sha256": "cd0b895b65a6edaf212da67f7a53a4392b3551a92f9d6793c3b3c7a1aa46d013",
+  "source_fingerprint": "4ccca2676cd67ea245fa7db780b1c63768abdb4824116730c7acf3e57c0b0075",
+  "seed": 42,
+  "bootstrap_replicates": 2000,
+  "bootstrap_unit": "OD pair; keeps repeated departure/objective comparisons clustered",
+  "evaluation_policy": "common PURA one-minute midpoint integration",
+  "input_status_counts": {
+    "attempted_pairs": 30,
+    "matched_comparisons": 222,
+    "unavailable_comparisons": 12,
+    "identical_routes": 222,
+    "distinct_routes": 0,
+    "heat_difference_mean": 0.0,
+    "heat_difference_median": 0.0,
+    "heat_improved": 0,
+    "heat_equal": 210,
+    "heat_worse": 0
+  },
+  "matched_rows": 222,
+  "by_strategy": {
+    "balanced": {
+      "paired_comparisons": 72,
+      "unique_od_pairs": 24,
+      "identical_route_count": 72,
+      "distinct_route_count": 0,
+      "search_limited_count": 0,
+      "metrics": {
+        "heat_difference_ehes_minutes": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "pm25_difference_ug_min_m3": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "pm10_difference_ug_min_m3": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "distance_difference_m": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "duration_difference_seconds": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        }
+      }
+    },
+    "heat": {
+      "paired_comparisons": 72,
+      "unique_od_pairs": 24,
+      "identical_route_count": 72,
+      "distinct_route_count": 0,
+      "search_limited_count": 6,
+      "metrics": {
+        "heat_difference_ehes_minutes": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "pm25_difference_ug_min_m3": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "pm10_difference_ug_min_m3": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "distance_difference_m": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "duration_difference_seconds": {
+          "n": 72,
+          "clusters": 24,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 72,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        }
+      }
+    },
+    "pollution": {
+      "paired_comparisons": 78,
+      "unique_od_pairs": 26,
+      "identical_route_count": 78,
+      "distinct_route_count": 0,
+      "search_limited_count": 0,
+      "metrics": {
+        "heat_difference_ehes_minutes": {
+          "n": 66,
+          "clusters": 22,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 66,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "pm25_difference_ug_min_m3": {
+          "n": 78,
+          "clusters": 26,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 78,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "pm10_difference_ug_min_m3": {
+          "n": 78,
+          "clusters": 26,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 78,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "distance_difference_m": {
+          "n": 78,
+          "clusters": 26,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 78,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        },
+        "duration_difference_seconds": {
+          "n": 78,
+          "clusters": 26,
+          "mean": 0.0,
+          "median": 0.0,
+          "q1": 0.0,
+          "q3": 0.0,
+          "improved": 0,
+          "equal": 78,
+          "worsened": 0,
+          "cluster_bootstrap_mean_95ci": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_method": "resample OD-pair clusters with replacement; percentile interval",
+          "seed": 42,
+          "bootstrap_replicates": 2000
+        }
+      }
+    }
+  },
+  "interpretation_limit": "This is a secondary analysis of a previously inspected Phase 8 holdout and therefore exploratory, not independent final confirmation."
+}

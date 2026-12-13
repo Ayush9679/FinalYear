@@ -1,0 +1,23 @@
+import { useState } from 'react';
+import { Link } from 'expo-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Text, View } from 'react-native';
+import { authApi } from '@/api/endpoints';
+import { clearSession } from '@/api/session';
+import { signOut } from '@/api/authActions';
+import { useAuth } from '@/state/auth';
+import { Button, Card, Field, Notice, Pill, Screen, Title } from '@/ui';
+import { colors } from '@/theme';
+
+export default function AccountScreen() {
+  const session = useAuth(s => s.session), setSession = useAuth(s => s.setSession); const qc = useQueryClient(); const [nameDraft, setNameDraft] = useState<string | null>(null); const [message, setMessage] = useState('');
+  const profile = useQuery({ queryKey: ['profile'], queryFn: authApi.profile, enabled: !!session }); const sessions = useQuery({ queryKey: ['sessions'], queryFn: authApi.sessions, enabled: !!session });
+  const signout = useMutation({ mutationFn: () => signOut(authApi.logout), onSuccess: () => { setSession(null); qc.clear(); } });
+  const logoutAll = useMutation({ mutationFn: async () => { await authApi.logoutAll(); await clearSession(); }, onSuccess: () => { setSession(null); qc.clear(); } });
+  const name = nameDraft ?? profile.data?.full_name ?? session?.user.full_name ?? '';
+  const update = useMutation({ mutationFn: () => authApi.updateProfile(name.trim()), onSuccess: value => { setNameDraft(null); setMessage('Profile updated.'); qc.setQueryData(['profile'], value); } });
+  if (!session) return <Screen><Title eyebrow="EcoNav AI" subtitle="Personalize your walking experience.">Your account</Title><Card><Text style={{ color: colors.ink, fontSize: 19, fontWeight: '700' }}>Welcome to EcoNav</Text><Text style={{ color: colors.muted }}>Guest route planning and navigation are available without sign-in. Account tools use the local API only.</Text><Link href="/auth" asChild><Button title="Sign in or register" onPress={() => undefined} /></Link></Card><Pill>Privacy first · raw GPS stays ephemeral</Pill></Screen>;
+  return <Screen><Title eyebrow="EcoNav AI">Your account</Title><Card><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.green, fontSize: 20, fontWeight: '700' }}>{(profile.data?.full_name ?? session.user.full_name).trim().slice(0, 1).toUpperCase() || 'E'}</Text></View><View style={{ flex: 1 }}><Text style={{ fontSize: 18, color: colors.ink, fontWeight: '700' }}>{profile.data?.full_name ?? session.user.full_name}</Text><Text style={{ fontSize: 12, color: colors.muted }}>Personal profile</Text></View></View><Pill>{profile.data?.email_verified ? 'Verified email' : 'Email not verified'}</Pill><Text style={{ color: colors.muted }}>{profile.data?.email ?? session.user.email}</Text>{!profile.data?.email_verified && <Button title="Resend verification" tone="secondary" onPress={() => authApi.resend().then(() => setMessage('A verification message was queued.')).catch(e => setMessage(e.message))} />}<Field label="Display name" value={name} onChangeText={setNameDraft} /><Button title={update.isPending ? "Saving…" : "Save profile"} disabled={update.isPending || !name.trim()} onPress={() => update.mutate()} />{message ? <Notice>{message}</Notice> : null}{update.isError && <Notice tone="error">{update.error.message}</Notice>}</Card>
+    <Card><Text style={{ color: colors.ink, fontWeight: '800', fontSize: 17 }}>Signed-in devices</Text>{sessions.data?.map(item => <Text key={item.id} style={{ color: colors.muted, paddingVertical: 4 }}>{item.device_name ?? 'Device'} · {item.current ? 'this device' : new Date(item.created_at).toLocaleDateString()} · expires {new Date(item.expires_at).toLocaleDateString()}</Text>)}{sessions.isError && <Notice tone="warning">Could not load active sessions.</Notice>}<Link href="/settings" asChild><Button title="Preferences and security" tone="secondary" onPress={() => undefined} /></Link>{sessions.data?.filter(s => !s.current).map(item => <Button key={item.id} title={`Revoke ${item.device_name ?? 'device'}`} tone="quiet" onPress={() => authApi.revokeSession(item.id).then(() => sessions.refetch())} />)}</Card>
+    <Button title="Sign out" tone="secondary" onPress={() => signout.mutate()} /><Button title="Sign out all devices" tone="danger" onPress={() => logoutAll.mutate()} /><Text style={{ color: colors.muted, fontSize: 12 }}>Passwords and verification tokens are sent only to the configured API. Secure session tokens are stored in the platform keychain/keystore.</Text></Screen>;
+}

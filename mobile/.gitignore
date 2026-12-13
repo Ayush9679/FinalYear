@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+.expo-home/
+.npm-cache-phase12/
+.npm-cache/
+coverage/
+audit.json
+.build-android-check/
+.tmp-phase12/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,6 @@
+objective,time,heat,pollution,status,edge_ids,distance_m,duration_seconds,heat_exposure,pm25_exposure,heat_coverage,pm25_coverage,limited,runtime_ms,expanded_labels,reason
+time_dominant,0.8,0.1,0.1,available,"[1, 3]",195.56775137117486,162.973126,72.25718729652104,56.1883137940149,complete,complete,False,0.4055999997945037,5,
+heat_dominant,0.1,0.8,0.1,available,"[4, 5]",295.5998416863052,246.333202,31.516410886035484,63.2923753274236,complete,complete,False,0.3403999999136431,5,
+pollution_dominant,0.1,0.1,0.8,available,"[1, 3]",195.56775137117486,162.973126,72.25718729652104,56.1883137940149,complete,complete,False,0.3307999995740829,5,
+balanced,0.34,0.33,0.33,available,"[1, 3]",195.56775137117486,162.973126,72.25718729652104,56.1883137940149,complete,complete,False,0.40530000023863977,5,
+mixed_environmental,0.2,0.5,0.3,available,"[1, 3]",195.56775137117486,162.973126,72.25718729652104,56.1883137940149,complete,complete,False,0.32899999951041536,5,

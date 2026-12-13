@@ -1,0 +1,691 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="16" skipped="9" tests="206" time="123.902" timestamp="2026-11-27T22:01:57.287375+05:30" hostname="hp"><testcase classname="tests.test_account_security_local_integration" name="test_account_lifecycle_local_http_and_mailpit" time="10.097" /><testcase classname="tests.test_auth_live" name="test_running_api_lifecycle" time="9.530"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000018D59E7C8D0&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000018D5BCE60C0&gt;)
+local_server = &lt;httpx.AsyncClient object at 0x0000018D5BCCEA80&gt;
+
+    async def test_running_api_lifecycle(isolated, local_server):
+        _, sessions, identity = isolated
+        client = local_server
+        for path in ("/", "/health", "/ready", "/api/v1/health", "/docs", "/openapi.json"):
+            assert (await client.get(path)).status_code == 200
+        account = identity()
+&gt;       first = await register(client, account, device_name="First device")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_auth_live.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;httpx.AsyncClient object at 0x0000018D5BCCEA80&gt;
+account = {'email': 'econav-test-8be1a4650b2b443d8c0a6711a75b9d14@example.com', 'full_name': 'Temporary Test User', 'password': 'L5mom5IhJRIu6g-ZqA3WUTaF7ojeIVhN'}
+extra = {'device_name': 'First device'}
+
+    async def register(client, account, **extra):
+        response = await client.post(AUTH + "/register", json=account | extra)
+&gt;       assert response.status_code == 201
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_auth_live.py:60: AssertionError</failure></testcase><testcase classname="tests.test_auth_live" name="test_concurrent_registration_and_rotation" time="1.860"><failure message="assert [409, 503] == [201, 409]&#10;  &#10;  At index 0 diff: 409 != 201&#10;  Use -v to get more diff">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000018D5BDA1ED0&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000018D5BEA6980&gt;)
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5BEA6C00&gt;
+
+    async def test_concurrent_registration_and_rotation(isolated, client_for):
+        settings, sessions, identity = isolated
+        async with client_for(create_app(settings)) as client:
+            account = identity()
+            results = await asyncio.gather(
+                *(
+                    client.post(AUTH + "/register", json=account | {"email": email})
+                    for email in (account["email"], account["email"].upper())
+                )
+            )
+&gt;           assert sorted(result.status_code for result in results) == [201, 409]
+E           assert [409, 503] == [201, 409]
+E             
+E             At index 0 diff: 409 != 201
+E             Use -v to get more diff
+
+tests\test_auth_live.py:239: AssertionError</failure></testcase><testcase classname="tests.test_auth_live" name="test_expired_inactive_and_registration_rollback" time="2.305"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000018D5C127C90&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000018D5C0B2160&gt;)
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5C0B0720&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000018D5C097530&gt;
+
+    async def test_expired_inactive_and_registration_rollback(isolated, client_for, monkeypatch):
+        settings, sessions, identity = isolated
+        async with client_for(create_app(settings)) as client:
+            failed = identity()
+    
+            def fail_issuance(*args):
+                raise RuntimeError("controlled issuance failure")
+    
+            with monkeypatch.context() as patch:
+                patch.setattr(auth, "issue_pair", fail_issuance)
+                result = await client.post(AUTH + "/register", json=failed)
+                assert result.status_code == 500 and "issuance" not in result.text
+            async with sessions() as db:
+                assert await db.scalar(select(User.id).where(User.email == failed["email"])) is None
+    
+            account = identity()
+&gt;           first = await register(client, account)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_auth_live.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;httpx.AsyncClient object at 0x0000018D5C27A7E0&gt;
+account = {'email': 'econav-test-3076b1567f4f444ea57a210119f713ee@example.com', 'full_name': 'Temporary Test User', 'password': 'inefEmNrca2oQm9zkNbJtX_29LJca5NS'}
+extra = {}
+
+    async def register(client, account, **extra):
+        response = await client.post(AUTH + "/register", json=account | extra)
+&gt;       assert response.status_code == 201
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_auth_live.py:60: AssertionError</failure></testcase><testcase classname="tests.test_auth_live" name="test_ownership_preferences_and_logout" time="2.175"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000018D5C3010D0&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000018D5C2776A0&gt;)
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5C275080&gt;
+
+    async def test_ownership_preferences_and_logout(isolated, client_for):
+        settings, sessions, identity = isolated
+        async with client_for(create_app(settings)) as client:
+            a_account = identity()
+&gt;           a = await register(client, a_account)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_auth_live.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;httpx.AsyncClient object at 0x0000018D5C464CB0&gt;
+account = {'email': 'econav-test-1aa254187e39440fbc9dda5895dd8a63@example.com', 'full_name': 'Temporary Test User', 'password': '4UueOeuMdE55ZlOxxrnJi2u43OHnsu5D'}
+extra = {}
+
+    async def register(client, account, **extra):
+        response = await client.post(AUTH + "/register", json=account | extra)
+&gt;       assert response.status_code == 201
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_auth_live.py:60: AssertionError</failure></testcase><testcase classname="tests.test_auth_security" name="test_signing_key_is_required" time="0.019" /><testcase classname="tests.test_auth_security" name="test_access_round_trip" time="0.018" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[expired]" time="0.020" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[signature]" time="0.046" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[issuer]" time="0.037" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[audience]" time="0.021" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[type]" time="0.035" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[algorithm]" time="0.024" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[unsigned]" time="0.019" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[subject]" time="0.028" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[session]" time="0.015" /><testcase classname="tests.test_auth_security" name="test_invalid_access_tokens[missing]" time="0.016" /><testcase classname="tests.test_auth_security" name="test_password_hashing" time="0.998" /><testcase classname="tests.test_auth_security" name="test_opaque_tokens_use_only_digests" time="0.002" /><testcase classname="tests.test_auth_security" name="test_openapi_and_authentication_headers" time="4.281" /><testcase classname="tests.test_auth_security" name="test_rate_limit_and_validation_do_not_leak_secrets" time="2.737"><failure message="assert 429 == 422&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D5D9FBDD0&gt;
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5C889580&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x0000018D5C8D5610&gt;
+
+    async def test_rate_limit_and_validation_do_not_leak_secrets(app, client_for, capsys):
+        secret_marker = "test-secret-input-marker"
+        async with client_for(app) as client:
+            for _ in range(10):
+                response = await client.post(
+                    "/api/v1/auth/register",
+                    json={"email": "invalid", "password": secret_marker},
+                    headers={"X-Forwarded-For": "198.51.100.50"},
+                )
+&gt;               assert response.status_code == 422
+E               assert 429 == 422
+E                +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_auth_security.py:121: AssertionError</failure></testcase><testcase classname="tests.test_auth_security" name="test_registration_password_length[short]" time="2.400"><failure message="assert 429 == 422&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D5C9CF800&gt;
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5DB02B60&gt;
+password = 'short'
+
+    @pytest.mark.parametrize("password", ["short", "x" * 257])
+    async def test_registration_password_length(app, client_for, password):
+        async with client_for(app) as client:
+            result = await client.post(
+                "/api/v1/auth/register",
+                json={"email": "validation@example.com", "full_name": "Example", "password": password},
+            )
+&gt;           assert result.status_code == 422
+E           assert 429 == 422
+E            +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_auth_security.py:140: AssertionError</failure></testcase><testcase classname="tests.test_auth_security" name="test_registration_password_length[password1]" time="2.117"><failure message="assert 429 == 422&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D5DB76A80&gt;
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5DD18360&gt;
+password = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    @pytest.mark.parametrize("password", ["short", "x" * 257])
+    async def test_registration_password_length(app, client_for, password):
+        async with client_for(app) as client:
+            result = await client.post(
+                "/api/v1/auth/register",
+                json={"email": "validation@example.com", "full_name": "Example", "password": password},
+            )
+&gt;           assert result.status_code == 422
+E           assert 429 == 422
+E            +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_auth_security.py:140: AssertionError</failure></testcase><testcase classname="tests.test_distributed_rate_limit" name="test_redis_limiter_uses_atomic_counter_and_shared_key" time="0.008" /><testcase classname="tests.test_distributed_rate_limit" name="test_redis_failure_fails_closed" time="0.005" /><testcase classname="tests.test_environment" name="test_meteo_normalization[weather-FORECAST-None]" time="0.018" /><testcase classname="tests.test_environment" name="test_meteo_normalization[air_quality-FORECAST-45000]" time="0.019" /><testcase classname="tests.test_environment" name="test_meteo_normalization[archive-REANALYSIS-25000]" time="0.018" /><testcase classname="tests.test_environment" name="test_meteo_normalization[historical_forecast-FORECAST-None]" time="0.019" /><testcase classname="tests.test_environment" name="test_meteo_normalization[single_run-FORECAST-9000]" time="0.016" /><testcase classname="tests.test_environment" name="test_rejects_malformed_payload[array]" time="0.021" /><testcase classname="tests.test_environment" name="test_rejects_malformed_payload[timeline]" time="0.018" /><testcase classname="tests.test_environment" name="test_rejects_malformed_payload[multisite]" time="0.020" /><testcase classname="tests.test_environment" name="test_rejects_malformed_payload[envelope]" time="0.032" /><testcase classname="tests.test_environment" name="test_openaq_station_latest_and_history" time="0.023" /><testcase classname="tests.test_environment" name="test_transport_retry_rules[500]" time="0.219" /><testcase classname="tests.test_environment" name="test_transport_retry_rules[timeout]" time="0.219" /><testcase classname="tests.test_environment" name="test_transport_retry_rules[429]" time="0.019" /><testcase classname="tests.test_environment" name="test_transport_retry_rules[403]" time="0.018" /><testcase classname="tests.test_environment" name="test_transport_retry_rules[redirect]" time="0.020" /><testcase classname="tests.test_environment" name="test_respects_short_retry_after" time="1.092" /><testcase classname="tests.test_environment" name="test_provider_semaphore_and_deadline" time="0.166" /><testcase classname="tests.test_environment" name="test_cache_deduplication_expiration_and_stale" time="0.008" /><testcase classname="tests.test_environment" name="test_rejects_invalid_coordinates[91-0]" time="0.002" /><testcase classname="tests.test_environment" name="test_rejects_invalid_coordinates[0-181]" time="0.002" /><testcase classname="tests.test_environment" name="test_rejects_invalid_coordinates[nan-0]" time="0.003" /><testcase classname="tests.test_environment" name="test_rejects_invalid_coordinates[0-inf]" time="0.002" /><testcase classname="tests.test_environment" name="test_guest_routes_partial_failure_status_and_openapi" time="4.560" /><testcase classname="tests.test_environment" name="test_complete_failure_and_public_rate_limit" time="2.805"><failure message="assert 429 == 200&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D5E0A62D0&gt;
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5E11E160&gt;
+
+    async def test_complete_failure_and_public_rate_limit(app, client_for):
+        async with (
+            client_for(app) as client,
+            httpx.AsyncClient(
+                transport=httpx.MockTransport(
+                    lambda request: httpx.Response(403, text="private-secret")
+                )
+            ) as upstream,
+        ):
+            app.state.environment = Environment(upstream, app.state.settings)
+            unavailable = await client.get(BASE + "/forecast", params=POINT.model_dump())
+            assert unavailable.status_code == 503 and "private-secret" not in unavailable.text
+            for _ in range(29):
+&gt;               assert (await client.get(BASE + "/providers/status")).status_code == 200
+E               assert 429 == 200
+E                +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_environment.py:372: AssertionError</failure></testcase><testcase classname="tests.test_environment_live" name="test_live_mobile_environment[delhi]" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:28: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_mobile_environment[noida]" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:28: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_mobile_environment[gurugram]" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:28: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_history[archive]" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:64: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_history[historical_forecast]" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:64: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_history[single_run]" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:64: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_openaq_if_configured" time="0.001"><skipped type="pytest.skip" message="Opt-in provider calls">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_environment_live.py:92: Opt-in provider calls</skipped></testcase><testcase classname="tests.test_environment_live" name="test_live_database_idempotency_and_forecast_runs" time="0.118" /><testcase classname="tests.test_environment_redis_integration" name="test_two_workers_share_validated_cache_and_distinguish_keys" time="3.978" /><testcase classname="tests.test_environment_redis_integration" name="test_redis_outage_uses_bounded_worker_local_cache" time="1.045" /><testcase classname="tests.test_foundation" name="test_required_url" time="0.012" /><testcase classname="tests.test_foundation" name="test_environment[development]" time="0.027" /><testcase classname="tests.test_foundation" name="test_environment[test]" time="0.024" /><testcase classname="tests.test_foundation" name="test_environment[staging]" time="0.031" /><testcase classname="tests.test_foundation" name="test_environment[prod]" time="0.024" /><testcase classname="tests.test_foundation" name="test_production_requires_tls_redis_and_trusted_hosts" time="0.045" /><testcase classname="tests.test_foundation" name="test_invalid_settings_and_secrets" time="0.037" /><testcase classname="tests.test_foundation" name="test_app_endpoints[/]" time="2.408" /><testcase classname="tests.test_foundation" name="test_app_endpoints[/health]" time="2.496" /><testcase classname="tests.test_foundation" name="test_app_endpoints[/api/v1/health]" time="2.239" /><testcase classname="tests.test_foundation" name="test_app_endpoints[/docs]" time="2.235" /><testcase classname="tests.test_foundation" name="test_app_endpoints[/openapi.json]" time="3.070" /><testcase classname="tests.test_foundation" name="test_docs_disabled" time="2.652" /><testcase classname="tests.test_foundation" name="test_readiness[ok]" time="2.182"><failure message="assert 503 == 200&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D5FD0E7B0&gt;
+scenario = 'ok'
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D5FFE6FC0&gt;
+
+    @pytest.mark.parametrize("scenario", ["ok", "offline", "missing_postgis", "timeout"])
+    async def test_readiness(app, scenario, client_for):
+        session = AsyncMock()
+        # AsyncSession.begin() returns an async context manager directly.
+        session.begin = lambda: AsyncMock()
+        if scenario == "timeout":
+    
+            async def delayed(*_):
+                await asyncio.sleep(1)
+    
+            session.execute.side_effect = delayed
+        elif scenario == "offline":
+            session.execute.side_effect = OperationalError(None, None, OSError("private-host"))
+        else:
+            session.scalar.side_effect = [1, "3.6" if scenario == "ok" else None]
+        app.dependency_overrides[get_db] = lambda: session
+        async with client_for(app) as client:
+            response = await client.get("/ready")
+&gt;           assert response.status_code == (200 if scenario == "ok" else 503)
+E           assert 503 == 200
+E            +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_foundation.py:113: AssertionError</failure></testcase><testcase classname="tests.test_foundation" name="test_readiness[offline]" time="2.283" /><testcase classname="tests.test_foundation" name="test_readiness[missing_postgis]" time="2.046" /><testcase classname="tests.test_foundation" name="test_readiness[timeout]" time="2.096" /><testcase classname="tests.test_foundation" name="test_errors_and_request_ids" time="2.384" /><testcase classname="tests.test_foundation" name="test_cors" time="2.067" /><testcase classname="tests.test_foundation" name="test_http_client_lifecycle" time="2.101" /><testcase classname="tests.test_foundation" name="test_database_dependency_closes_and_rolls_back[False]" time="0.009" /><testcase classname="tests.test_foundation" name="test_database_dependency_closes_and_rolls_back[True]" time="0.008" /><testcase classname="tests.test_foundation" name="test_runtime_database_selection[development]" time="0.012" /><testcase classname="tests.test_foundation" name="test_runtime_database_selection[testing]" time="0.013" /><testcase classname="tests.test_foundation" name="test_runtime_database_selection[staging]" time="0.012" /><testcase classname="tests.test_foundation" name="test_runtime_database_selection[production]" time="0.011" /><testcase classname="tests.test_foundation" name="test_alembic_rejects_deployed_environments[staging]" time="0.013" /><testcase classname="tests.test_foundation" name="test_alembic_rejects_deployed_environments[production]" time="0.012" /><testcase classname="tests.test_foundation" name="test_nonproduction_rejects_missing_pooled_and_protected_targets[None]" time="0.012" /><testcase classname="tests.test_foundation" name="test_nonproduction_rejects_missing_pooled_and_protected_targets[production.example.invalid]" time="0.014" /><testcase classname="tests.test_foundation" name="test_nonproduction_rejects_missing_pooled_and_protected_targets[DIRECT.example.invalid.]" time="0.013" /><testcase classname="tests.test_foundation" name="test_nonproduction_rejects_missing_pooled_and_protected_targets[dev-pooler.example.invalid]" time="0.013" /><testcase classname="tests.test_geoai" name="test_cog_range_reader" time="0.004" /><testcase classname="tests.test_geoai" name="test_independent_rows_and_no_future_auxiliary_features" time="0.006" /><testcase classname="tests.test_geoai" name="test_training_split_evaluation_and_registry_hash" time="0.619" /><testcase classname="tests.test_geoai" name="test_finite_sample_calibration_and_satellite_masks" time="0.004" /><testcase classname="tests.test_geoai" name="test_public_archive_parsing_and_bounds" time="0.009" /><testcase classname="tests.test_geoai" name="test_public_fallback_and_batch_contract" time="2.239"><failure message="assert (429 == 200)&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D61A11460&gt;
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D61B0E0C0&gt;
+
+    async def test_public_fallback_and_batch_contract(app, client_for):
+        async with client_for(app) as client:
+            service = app.state.predictions
+    
+            async def unavailable_cards():
+                return []
+    
+            service.cards = unavailable_cards
+            request = {
+                "parameter": "air_temperature",
+                "valid_at": datetime.now(UTC).isoformat(),
+                "location": POINT.model_dump(),
+            }
+            result = await client.post("/api/v1/environment/predict", json=request)
+&gt;           assert result.status_code == 200 and result.json()["status"] == "model_unavailable"
+E           assert (429 == 200)
+E            +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_geoai.py:265: AssertionError</failure></testcase><testcase classname="tests.test_geoai_diagnostics" name="test_diagnostics_preserves_fixed_lead_research_restriction" time="0.066" /><testcase classname="tests.test_geoai_diagnostics" name="test_lags_do_not_use_observation_after_cutoff" time="0.024" /><testcase classname="tests.test_geoai_expansion" name="test_public_download_resumes_without_another_request" time="0.038" /><testcase classname="tests.test_geoai_expansion" name="test_ghcnh_quality_and_fixed_lead_cutoff" time="0.003" /><testcase classname="tests.test_geospatial" name="test_graph_topology_access_and_provenance" time="0.194" /><testcase classname="tests.test_geospatial" name="test_rejects_invalid_bounds[bounds0]" time="0.002" /><testcase classname="tests.test_geospatial" name="test_rejects_invalid_bounds[bounds1]" time="0.002" /><testcase classname="tests.test_geospatial" name="test_rejects_invalid_bounds[bounds2]" time="0.002" /><testcase classname="tests.test_geospatial" name="test_rejects_invalid_bounds[bounds3]" time="0.002" /><testcase classname="tests.test_geospatial" name="test_projected_area_and_source_limits" time="0.014" /><testcase classname="tests.test_geospatial" name="test_proxy_features_union_missing_and_boundary" time="0.007" /><testcase classname="tests.test_geospatial" name="test_geospatial_http_input_and_openapi" time="3.687" /><testcase classname="tests.test_geospatial" name="test_feature_geometry_repair_and_category_deduplication" time="0.009" /><testcase classname="tests.test_geospatial" name="test_bounded_provider_identification_and_cache" time="0.024" /><testcase classname="tests.test_geospatial_live" name="test_postgis_persistence_activation_and_mobile_contract" time="1.856"><failure message="assert (429 == 200)&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">guarded = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000018D66299650&gt;, autoflush=True, expire_on_commit=False))
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D660349A0&gt;
+
+    async def test_postgis_persistence_activation_and_mobile_contract(guarded, client_for):
+        settings, sessions = guarded
+        slug = "geo-test-" + uuid4().hex
+        boundary, area = study_boundary(bounds_polygon(BBOX), 3)
+        extent = acquisition_boundary(boundary, 100)
+    
+        def snapshot(radii):
+            return build(
+                OSMSource(FIXTURE, "synthetic_test", datetime.now(UTC)),
+                slug,
+                "Fixture",
+                boundary,
+                area,
+                extent,
+                radii,
+                100,
+            )
+    
+        first = await asyncio.to_thread(snapshot, (25,))
+        second = await asyncio.to_thread(snapshot, (25, 50))
+        async with sessions() as db:
+            try:
+                assert await persist(db, first, activate=True)
+                assert not await persist(db, first, activate=True)
+                assert await persist(db, second, activate=False)
+                assert (
+                    await db.scalar(
+                        select(GeoDataset.id).where(GeoDataset.study_slug == slug, GeoDataset.active)
+                    )
+                    == first.manifest["version"]
+                )
+                original = second.edges[0]["from_osm"]
+                second.edges[0]["from_osm"] = -9999
+                invalid = second.manifest["version"]
+                second.manifest["version"] = "f" * 64
+                with pytest.raises(IntegrityError):
+                    async with db.begin_nested():
+                        await persist(db, second, activate=True)
+                second.manifest["version"] = invalid
+                second.edges[0]["from_osm"] = original
+                assert await db.get(GeoDataset, "f" * 64) is None
+                assert (
+                    await db.scalar(
+                        select(GeoDataset.id).where(GeoDataset.study_slug == slug, GeoDataset.active)
+                    )
+                    == first.manifest["version"]
+                )
+                app = create_app(settings)
+    
+                async def same_transaction():
+                    yield db
+    
+                app.dependency_overrides[get_db] = same_transaction
+                async with client_for(app) as client:
+                    query = {"latitude": 28.6331, "longitude": 77.2161, "study_area_id": slug}
+                    result = await client.get(PREFIX + "/coverage", params=query)
+&gt;                   assert result.status_code == 200 and result.json()["covered"]
+E                   assert (429 == 200)
+E                    +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_geospatial_live.py:96: AssertionError</failure></testcase><testcase classname="tests.test_geospatial_live" name="test_real_study_snapshot" time="0.079"><failure message="assert (None)">guarded = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000018D662D0F90&gt;, autoflush=True, expire_on_commit=False))
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D66037600&gt;
+
+    async def test_real_study_snapshot(guarded, client_for):
+        if os.getenv("ECONAV_LIVE_GEO_TESTS") != "1":
+            pytest.skip("Opt-in previously acquired Connaught Place snapshot")
+        settings, sessions = guarded
+        async with sessions() as db:
+            data = await db.scalar(
+                select(GeoDataset.manifest).where(
+                    GeoDataset.study_slug == "connaught-place", GeoDataset.active
+                )
+            )
+&gt;       assert data and data["source"].startswith("overpass_")
+E       assert (None)
+
+tests\test_geospatial_live.py:178: AssertionError</failure></testcase><testcase classname="tests.test_heat_index" name="test_nws_reference_example_and_units" time="0.001" /><testcase classname="tests.test_heat_index" name="test_preliminary_average_and_documented_adjustments" time="0.002" /><testcase classname="tests.test_heat_index" name="test_missing[None-50]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_missing[30-None]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_invalid[30-101]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_invalid[30--1]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_invalid[nan-50]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_invalid[30-inf]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_rejects_extrapolation[49-80]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_rejects_extrapolation[113-20]" time="0.002" /><testcase classname="tests.test_heat_index" name="test_rejects_extrapolation[107-80]" time="0.002" /><testcase classname="tests.test_live_database" name="test_live_readiness" time="1.383" /><testcase classname="tests.test_live_database" name="test_live_postgis" time="0.116" /><testcase classname="tests.test_navigation" name="test_guest_navigation_lifecycle_and_location_validation" time="0.007" /><testcase classname="tests.test_navigation_concurrency" name="test_cancel_during_reroute_rejects_delayed_result_and_isolates_other_session" time="0.007" /><testcase classname="tests.test_navigation_concurrency" name="test_expired_session_is_removed_and_cannot_be_resurrected" time="0.006" /><testcase classname="tests.test_navigation_deviation" name="test_confirmed_deviation_reroutes_once_and_preserves_request" time="0.007" /><testcase classname="tests.test_navigation_deviation" name="test_noise_duplicate_poor_accuracy_and_cooldown" time="0.007" /><testcase classname="tests.test_navigation_deviation" name="test_failure_keeps_route_and_applies_backoff" time="0.008" /><testcase classname="tests.test_navigation_deviation" name="test_concurrent_duplicate_location_cannot_double_reroute" time="0.008" /><testcase classname="tests.test_navigation_deviation" name="test_pause_resume_and_stale_update" time="0.006" /><testcase classname="tests.test_navigation_environment" name="test_comparable_forecast_decision_thresholds_and_missing_values" time="0.002" /><testcase classname="tests.test_navigation_environment" name="test_refresh_interval_replacement_and_preserved_request" time="0.007" /><testcase classname="tests.test_navigation_environment" name="test_provider_failure_and_paused_session_keep_route" time="0.006" /><testcase classname="tests.test_navigation_exposure" name="test_constant_heat_pm25_pm10_and_actual_elapsed_time" time="0.009" /><testcase classname="tests.test_navigation_exposure" name="test_stationary_twenty_seconds_and_duplicate" time="0.008" /><testcase classname="tests.test_navigation_exposure" name="test_missing_heat_keeps_partial_pm25" time="0.002" /><testcase classname="tests.test_navigation_exposure" name="test_directed_reconstruction_and_reverse_rejection" time="0.002" /><testcase classname="tests.test_navigation_exposure" name="test_time_varying_intensity_uses_midpoint_intervals" time="0.002" /><testcase classname="tests.test_navigation_exposure" name="test_long_gap_and_poor_accuracy_are_unknown" time="0.008" /><testcase classname="tests.test_navigation_exposure" name="test_manual_reroute_preserves_completed_exposure" time="0.010" /><testcase classname="tests.test_navigation_exposure" name="test_pause_resume_counts_unknown_and_keeps_totals" time="0.008" /><testcase classname="tests.test_navigation_exposure" name="test_connected_edges_use_elapsed_time_and_exact_partials" time="0.003" /><testcase classname="tests.test_navigation_exposure" name="test_concurrent_duplicate_is_counted_once" time="0.008" /><testcase classname="tests.test_navigation_exposure" name="test_forecast_bundle_switch_keeps_completed_values" time="0.009" /><testcase classname="tests.test_navigation_exposure" name="test_cancel_finalizes_unknown_and_rejects_location" time="0.007" /><testcase classname="tests.test_navigation_exposure" name="test_integrated_journey_exact_known_unknown_reroute_pause_and_arrival" time="0.012" /><testcase classname="tests.test_navigation_exposure" name="test_automatic_deviation_reroute_preserves_exposure" time="0.011" /><testcase classname="tests.test_navigation_exposure" name="test_environmental_adaptation_preserves_exposure_and_switches_bundle" time="0.007" /><testcase classname="tests.test_navigation_exposure" name="test_forecast_horizon_exhaustion_is_unknown" time="0.006" /><testcase classname="tests.test_navigation_live" name="test_authenticated_and_guest_navigation_http_ownership" time="0.001"><skipped type="pytest.skip" message="Opt-in isolated database and live forecast providers">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_navigation_live.py:104: Opt-in isolated database and live forecast providers</skipped></testcase><testcase classname="tests.test_navigation_route_position" name="test_project_route_uses_partial_segments_and_rejects_future_loop" time="0.002" /><testcase classname="tests.test_navigation_route_position" name="test_poor_observation_does_not_replace_reliable_topology_context" time="0.006" /><testcase classname="tests.test_navigation_route_position" name="test_long_gap_reacquires_without_stale_edge_context" time="0.005" /><testcase classname="tests.test_navigation_route_position" name="test_lower_sequence_with_newer_timestamp_is_rejected" time="0.006" /><testcase classname="tests.test_navigation_store_integration" name="test_two_navigation_workers_share_and_fence_state" time="0.208" /><testcase classname="tests.test_navigation_store_integration" name="test_idle_expiry_cannot_resurrect_navigation" time="1.171" /><testcase classname="tests.test_navigation_transition" name="test_partial_edge_transition_is_150_metres_and_budgeted" time="0.002" /><testcase classname="tests.test_navigation_transition" name="test_disconnected_nearby_edge_and_grade_separated_crossing" time="0.001" /><testcase classname="tests.test_navigation_transition" name="test_parallel_directed_edges_preserve_identity_and_partial_distance" time="0.001" /><testcase classname="tests.test_navigation_transition" name="test_same_edge_and_legal_reverse_movement" time="0.002" /><testcase classname="tests.test_navigation_transition" name="test_reverse_alias_can_leave_previous_partial_position_toward_origin_node" time="0.002" /><testcase classname="tests.test_navigation_transition" name="test_search_bound_exhaustion_is_not_disconnection" time="0.001" /><testcase classname="tests.test_navigation_transition" name="test_match_location_applies_network_budget" time="0.005" /><testcase classname="tests.test_observability" name="test_metrics_use_route_templates_and_omit_self" time="2.024" /><testcase classname="tests.test_observability" name="test_request_body_limit_returns_safe_error" time="2.076" /><testcase classname="tests.test_phase10_sensitivity" name="test_synthetic_changing_heat_case_changes_static_vs_temporal_selection" time="0.010" /><testcase classname="tests.test_phase10_sensitivity" name="test_selected_routes_are_compared_under_same_frozen_temporal_context" time="0.010" /><testcase classname="tests.test_phase10_sensitivity" name="test_constant_conditions_and_forecast_horizon_controls" time="0.011" /><testcase classname="tests.test_phase10_sensitivity" name="test_detour_budget_excludes_green_alternative_until_feasible" time="0.006" /><testcase classname="tests.test_phase10_sensitivity" name="test_speed_sensitivity_changes_duration_without_changing_eligibility_contract" time="0.006" /><testcase classname="tests.test_phase10_sensitivity" name="test_forecast_step_sensitivity_keeps_the_same_feasible_route" time="0.008" /><testcase classname="tests.test_phase10_sensitivity" name="test_adaptation_threshold_sweep_isolated_and_reproducible" time="0.002" /><testcase classname="tests.test_pura" name="test_timeline_marks_interpolation_and_integrates_minutes" time="0.005" /><testcase classname="tests.test_pura" name="test_timeline_does_not_extrapolate_or_replace_missing_with_zero" time="0.004" /><testcase classname="tests.test_pura_research" name="test_synthetic_heat_routing_prefers_green_detour_and_ablation_removes_it" time="0.008" /><testcase classname="tests.test_research_evaluation" name="test_regression_metrics_exclude_missing_and_nonfinite_without_zero_imputation" time="0.002" /><testcase classname="tests.test_research_evaluation" name="test_percentage_change_is_undefined_for_zero_or_missing_reference" time="0.001" /><testcase classname="tests.test_research_evaluation" name="test_cluster_bootstrap_repeats_pairs_together_and_is_reproducible" time="0.032" /><testcase classname="tests.test_research_evaluation" name="test_chronological_split_rejects_overlap_and_future_training" time="0.003" /><testcase classname="tests.test_risk_engine" name="test_time_alignment_earlier_tie_stale_and_archived_run" time="0.003" /><testcase classname="tests.test_risk_engine" name="test_provider_modes_and_partial_failure[current]" time="0.016" /><testcase classname="tests.test_risk_engine" name="test_provider_modes_and_partial_failure[forecast]" time="0.016" /><testcase classname="tests.test_risk_engine" name="test_provider_modes_and_partial_failure[historical]" time="0.019" /><testcase classname="tests.test_risk_engine" name="test_complete_background_failure" time="0.018" /><testcase classname="tests.test_risk_engine" name="test_scoring_weights_night_categories_and_missing_values" time="0.002" /><testcase classname="tests.test_risk_engine" name="test_snapshot_grid_and_physical_deduplication" time="0.047" /><testcase classname="tests.test_risk_engine" name="test_api_validation_and_schema" time="2.228"><failure message="assert 429 == 422&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">app = &lt;fastapi.applications.FastAPI object at 0x0000018D66849310&gt;
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D6788C5E0&gt;
+
+    async def test_api_validation_and_schema(app, client_for):
+        async with client_for(app) as client:
+            params = {
+                "west": 77.213,
+                "east": 77.226,
+                "south": 28.628,
+                "north": 28.639,
+                "study_area_id": "connaught-place",
+            }
+            base = "/api/v1/environment"
+            for query in (
+                {"grid_size_m": 120},
+                {"at": "2025-06-01T09:00:00"},
+                {"layer": "invented"},
+                {"limit": 101},
+                {"west": 76},
+            ):
+                result = await client.get(base + "/heatmap", params=params | query)
+&gt;               assert result.status_code == 422
+E               assert 429 == 422
+E                +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_risk_engine.py:219: AssertionError</failure></testcase><testcase classname="tests.test_risk_engine" name="test_clipped_grid_conserves_area[50]" time="0.005" /><testcase classname="tests.test_risk_engine" name="test_clipped_grid_conserves_area[100]" time="0.003" /><testcase classname="tests.test_risk_engine" name="test_clipped_grid_conserves_area[250]" time="0.003" /><testcase classname="tests.test_risk_engine" name="test_cell_border_does_not_duplicate_road_length" time="0.003" /><testcase classname="tests.test_risk_engine" name="test_numeric_environment_grid_setting" time="0.019" /><testcase classname="tests.test_risk_live" name="test_risk_schema_constraints_and_rollback" time="0.157"><failure message="sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.NotNullViolationError) null value in column &quot;dataset_id&quot; of relation &quot;risk_snapshots&quot; violates not-null constraint&#10;[SQL: INSERT INTO risk_snapshots (id, dataset_id, mode, requested_at, generated_at, grid_size_m, manifest) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::TIMESTAMP WITH TIME ZONE, $5::TIMESTAMP WITH TIME ZONE, $6::INTEGER, $7::JSONB)]&#10;[SQL parameters hidden due to hide_parameters=True]&#10;[+1 more line; full report in element text]">self = &lt;sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_cursor object at 0x0000018D67A9F760&gt;
+operation = 'INSERT INTO risk_snapshots (id, dataset_id, mode, requested_at, generated_at, grid_size_m, manifest) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::TIMESTAMP WITH TIME ZONE, $5::TIMESTAMP WITH TIME ZONE, $6::INTEGER, $7::JSONB)'
+parameters = ('be48fccd68b7447eb55eea26e51b9078be48fccd68b7447eb55eea26e51b9078', None, 'historical', datetime.datetime(2026, 11, 2...fo=datetime.timezone.utc), datetime.datetime(2026, 11, 27, 16, 33, 54, 145677, tzinfo=datetime.timezone.utc), 100, ...)
+
+    async def _prepare_and_execute(self, operation, parameters):
+        adapt_connection = self._adapt_connection
+    
+        async with adapt_connection._execute_mutex:
+            if adapt_connection._transaction is None:
+                await adapt_connection._start_transaction()
+    
+            if parameters is None:
+                parameters = ()
+    
+            try:
+                prepared_stmt, attributes = await adapt_connection._prepare(
+                    operation, self._invalidate_schema_cache_asof
+                )
+    
+                if attributes:
+                    self._description = [
+                        (
+                            attr.name,
+                            attr.type.oid,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        for attr in attributes
+                    ]
+                else:
+                    self._description = None
+    
+                if self.server_side:
+                    self._cursor = await prepared_stmt.cursor(*parameters)
+                    self._rowcount = -1
+                else:
+&gt;                   self._rows = deque(await prepared_stmt.fetch(*parameters))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:620: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+venv\Lib\site-packages\asyncpg\prepared_stmt.py:177: in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\asyncpg\prepared_stmt.py:268: in __bind_execute
+    data, status, _ = await self.__do_execute(
+venv\Lib\site-packages\asyncpg\prepared_stmt.py:257: in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   asyncpg.exceptions.NotNullViolationError: null value in column "dataset_id" of relation "risk_snapshots" violates not-null constraint
+E   DETAIL:  Failing row contains (be48fccd68b7447eb55eea26e51b9078be48fccd68b7447eb55eea26e51b9078, null, historical, 2026-11-27 16:33:54.145677+00, 2026-11-27 16:33:54.145677+00, 100, {"id": "be48fccd68b7447eb55eea26e51b9078be48fccd68b7447eb55eea26...).
+
+asyncpg/protocol/protocol.pyx:197: NotNullViolationError
+
+The above exception was the direct cause of the following exception:
+
+self = &lt;sqlalchemy.engine.base.Connection object at 0x0000018D6791E630&gt;
+dialect = &lt;sqlalchemy.dialects.postgresql.asyncpg.PGDialect_asyncpg object at 0x0000018D67AEC080&gt;
+context = &lt;sqlalchemy.dialects.postgresql.asyncpg.PGExecutionContext_asyncpg object at 0x0000018D67AEFEF0&gt;
+statement = &lt;sqlalchemy.dialects.postgresql.asyncpg.PGCompiler_asyncpg object at 0x0000018D67883A10&gt;
+parameters = [('be48fccd68b7447eb55eea26e51b9078be48fccd68b7447eb55eea26e51b9078', None, 'historical', datetime.datetime(2026, 11, ...o=datetime.timezone.utc), datetime.datetime(2026, 11, 27, 16, 33, 54, 145677, tzinfo=datetime.timezone.utc), 100, ...)]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -&gt; CursorResult[Unpack[TupleAny]]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        evt_handled: bool = False
+        try:
+            if self._has_events or self.engine._has_events:
+                for fn in self.dispatch.before_cursor_execute:
+                    str_statement, effective_parameters = fn(
+                        self,
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                        context.executemany,
+                    )
+    
+            if self._echo:
+                self._log_info(str_statement)
+    
+                stats = context._get_cache_stats()
+    
+                self._log_parameters(
+                    effective_parameters, stats, ismulti=context.executemany
+                )
+    
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+&gt;                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+venv\Lib\site-packages\sqlalchemy\engine\base.py:1977: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+venv\Lib\site-packages\sqlalchemy\engine\default.py:1192: in do_execute
+    cursor.execute(statement, parameters)
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:671: in execute
+    await_(self._prepare_and_execute(operation, parameters))
+venv\Lib\site-packages\sqlalchemy\util\concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\sqlalchemy\util\concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:633: in _prepare_and_execute
+    self._handle_exception(error)
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:583: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:862: in _handle_exception
+    super()._handle_exception(error)
+venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py:412: in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cls = &lt;class 'sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_connection'&gt;
+dbapi = &lt;sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi object at 0x0000018D66833E60&gt;
+error = NotNullViolationError('null value in column "dataset_id" of relation "risk_snapshots" violates not-null constraint')
+
+    @classmethod
+    def _handle_exception_no_connection(
+        cls, dbapi: Any, error: Exception
+    ) -&gt; NoReturn:
+        if not isinstance(error, AsyncAdapt_asyncpg_dbapi.Error):
+            exception_mapping = dbapi._asyncpg_error_translate
+    
+            for super_ in type(error).__mro__:
+                if super_ in exception_mapping:
+                    message = error.args[0]
+                    translated_error = exception_mapping[super_](
+                        message, error
+                    )
+&gt;                   raise translated_error from error
+E                   sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.NotNullViolationError: null value in column "dataset_id" of relation "risk_snapshots" violates not-null constraint
+
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:855: NotNullViolationError
+
+The above exception was the direct cause of the following exception:
+
+risk_db = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='... bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000018D67AB11D0&gt;, autoflush=True, expire_on_commit=True))
+
+    async def test_risk_schema_constraints_and_rollback(risk_db):
+        _, sessions = risk_db
+        identifier = uuid4().hex * 2
+        now = datetime.now(UTC)
+        async with sessions() as db:
+            try:
+                dataset = await db.scalar(
+                    select(GeoDataset.id).where(GeoDataset.study_slug == STUDY, GeoDataset.active)
+                )
+                edge = await db.scalar(
+                    select(PedestrianEdge.id).where(PedestrianEdge.dataset_id == dataset).limit(1)
+                )
+                manifest = {
+                    "id": identifier,
+                    "dataset_id": dataset,
+                    "mode": "historical",
+                    "grid_size_m": 100,
+                    "requested_at": now.isoformat(),
+                    "generated_at": now.isoformat(),
+                }
+                row = {"edge_id": edge, "score": 16, "details": {}}
+                cell = {
+                    "cell_id": "10:20",
+                    "geometry": MultiPolygon([box(77.213, 28.63, 77.214, 28.631)]),
+                    "area_m2": 1000,
+                    "score": 16,
+                    "details": {},
+                }
+                with pytest.raises(IntegrityError):
+                    async with db.begin_nested():
+                        await persist_snapshot(db, manifest, [row | {"edge_id": uuid4()}], [cell])
+                with pytest.raises(IntegrityError):
+                    async with db.begin_nested():
+                        await persist_snapshot(db, manifest, [row], [cell | {"score": 101}])
+                assert await db.get(RiskSnapshot, identifier) is None
+                assert await existing_or_claim(db, dataset, identifier) is None
+&gt;               await persist_snapshot(db, manifest, [row], [cell])
+
+tests\test_risk_live.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\repositories\risk.py:67: in persist_snapshot
+    await db.execute(
+venv\Lib\site-packages\sqlalchemy\ext\asyncio\session.py:652: in execute
+    result = await greenlet_spawn(
+venv\Lib\site-packages\sqlalchemy\util\concurrency.py:214: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\sqlalchemy\orm\session.py:2555: in execute
+    return self._execute_internal(
+venv\Lib\site-packages\sqlalchemy\orm\session.py:2445: in _execute_internal
+    compile_state_cls.orm_execute_statement(
+venv\Lib\site-packages\sqlalchemy\orm\bulk_persistence.py:1341: in orm_execute_statement
+    result = conn.execute(
+venv\Lib\site-packages\sqlalchemy\engine\base.py:1494: in execute
+    return meth(
+venv\Lib\site-packages\sqlalchemy\sql\elements.py:534: in _execute_on_connection
+    return connection._execute_clauseelement(
+venv\Lib\site-packages\sqlalchemy\engine\base.py:1714: in _execute_clauseelement
+    ret = self._execute_context(
+venv\Lib\site-packages\sqlalchemy\engine\base.py:1868: in _execute_context
+    return self._exec_single_context(
+venv\Lib\site-packages\sqlalchemy\engine\base.py:1996: in _exec_single_context
+    self._handle_dbapi_exception(
+venv\Lib\site-packages\sqlalchemy\engine\base.py:2351: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+venv\Lib\site-packages\sqlalchemy\engine\base.py:1977: in _exec_single_context
+    self.dialect.do_execute(
+venv\Lib\site-packages\sqlalchemy\engine\default.py:1192: in do_execute
+    cursor.execute(statement, parameters)
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:671: in execute
+    await_(self._prepare_and_execute(operation, parameters))
+venv\Lib\site-packages\sqlalchemy\util\concurrency.py:171: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\sqlalchemy\util\concurrency.py:209: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:633: in _prepare_and_execute
+    self._handle_exception(error)
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:583: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:862: in _handle_exception
+    super()._handle_exception(error)
+venv\Lib\site-packages\sqlalchemy\connectors\asyncio.py:412: in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cls = &lt;class 'sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_connection'&gt;
+dbapi = &lt;sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi object at 0x0000018D66833E60&gt;
+error = NotNullViolationError('null value in column "dataset_id" of relation "risk_snapshots" violates not-null constraint')
+
+    @classmethod
+    def _handle_exception_no_connection(
+        cls, dbapi: Any, error: Exception
+    ) -&gt; NoReturn:
+        if not isinstance(error, AsyncAdapt_asyncpg_dbapi.Error):
+            exception_mapping = dbapi._asyncpg_error_translate
+    
+            for super_ in type(error).__mro__:
+                if super_ in exception_mapping:
+                    message = error.args[0]
+                    translated_error = exception_mapping[super_](
+                        message, error
+                    )
+&gt;                   raise translated_error from error
+E                   sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.NotNullViolationError) null value in column "dataset_id" of relation "risk_snapshots" violates not-null constraint
+E                   [SQL: INSERT INTO risk_snapshots (id, dataset_id, mode, requested_at, generated_at, grid_size_m, manifest) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::TIMESTAMP WITH TIME ZONE, $5::TIMESTAMP WITH TIME ZONE, $6::INTEGER, $7::JSONB)]
+E                   [SQL parameters hidden due to hide_parameters=True]
+E                   (Background on this error at: https://sqlalche.me/e/21/gkpj)
+
+venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:855: IntegrityError</failure></testcase><testcase classname="tests.test_risk_live" name="test_live_connaught_place_risk_endpoints" time="0.008"><skipped type="pytest.skip" message="Opt-in verified development risk snapshots">C:\Users\ayush\OneDrive\Desktop\Final Year\tests\test_risk_live.py:119: Opt-in verified development risk snapshots</skipped></testcase><testcase classname="tests.test_routing" name="test_parallel_direction_same_edge_and_exact_length" time="0.006" /><testcase classname="tests.test_routing" name="test_constrained_heat_keeps_feasible_parallel_candidate" time="0.007" /><testcase classname="tests.test_routing" name="test_partial_exposure_totals_and_discontinuous_input" time="0.006" /><testcase classname="tests.test_routing" name="test_snap_interior_and_zero_journey" time="0.006" /><testcase classname="tests.test_routing" name="test_no_covered_route_returns_shortest_without_fake_total" time="0.006" /><testcase classname="tests.test_routing" name="test_contract_validation_and_optional_auth" time="2.894" /><testcase classname="tests.test_routing_live" name="test_live_route_snap_compare_exposure_and_cache" time="1.365"><failure message="AssertionError: {'error': {'code': 'RATE_LIMITED', 'message': 'Too many route requests.', 'request_id': '88480367301b44e0bf72ef5a754da44b'}}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code">client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D67D3BBA0&gt;
+
+    async def test_live_route_snap_compare_exposure_and_cache(client_for):
+        cfg = get_settings().model_copy(update={"ENVIRONMENT": "testing"})
+        cfg.migration_database_url()
+        app = create_app(cfg)
+        async with client_for(app) as client:
+            result = await client.post(BASE + "/compare", json=JOURNEY)
+&gt;           assert result.status_code == 200, result.json()
+E           AssertionError: {'error': {'code': 'RATE_LIMITED', 'message': 'Too many route requests.', 'request_id': '88480367301b44e0bf72ef5a754da44b'}}
+E           assert 429 == 200
+E            +  where 429 = &lt;Response [429 Too Many Requests]&gt;.status_code
+
+tests\test_routing_live.py:37: AssertionError</failure></testcase><testcase classname="tests.test_routing_live" name="test_live_saved_preferences_and_concurrent_isolation" time="1.795"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000018D6908C220&gt;
+
+    async def test_live_saved_preferences_and_concurrent_isolation(client_for):
+        cfg = get_settings().model_copy(update={"ENVIRONMENT": "testing"})
+        engine = make_engine(cfg, cfg.migration_database_url())
+        sessions = async_sessionmaker(engine)
+        email = f"econav-route-{uuid4().hex}@example.com"
+        try:
+            async with client_for(create_app(cfg)) as client:
+                registered = await client.post(
+                    "/api/v1/auth/register",
+                    json={
+                        "email": email,
+                        "password": "a route test password with length",
+                        "full_name": "Routing test",
+                    },
+                )
+&gt;               assert registered.status_code == 201
+E               assert 503 == 201
+E                +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_routing_live.py:87: AssertionError</failure></testcase></testsuite></testsuites>

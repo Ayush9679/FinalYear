@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="8" time="27.353" timestamp="2026-11-27T22:21:47.824452+05:30" hostname="hp"><testcase classname="tests.test_auth_live" name="test_running_api_lifecycle" time="8.312"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000023B8D22F990&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000023B8D371260&gt;)
+local_server = &lt;httpx.AsyncClient object at 0x0000023B8D1374D0&gt;
+
+    async def test_running_api_lifecycle(isolated, local_server):
+        _, sessions, identity = isolated
+        client = local_server
+        for path in ("/", "/health", "/ready", "/api/v1/health", "/docs", "/openapi.json"):
+            assert (await client.get(path)).status_code == 200
+        account = identity()
+&gt;       first = await register(client, account, device_name="First device")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_auth_live.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;httpx.AsyncClient object at 0x0000023B8D1374D0&gt;
+account = {'email': 'econav-test-0a608738b6df4783868fb4257942f3c4@example.com', 'full_name': 'Temporary Test User', 'password': 'Qqh9c9qQeoNsslV3F2ih09hrGo1qithW'}
+extra = {'device_name': 'First device'}
+
+    async def register(client, account, **extra):
+        response = await client.post(AUTH + "/register", json=account | extra)
+&gt;       assert response.status_code == 201
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_auth_live.py:60: AssertionError</failure></testcase><testcase classname="tests.test_auth_live" name="test_concurrent_registration_and_rotation" time="1.457"><failure message="assert [409, 503] == [201, 409]&#10;  &#10;  At index 0 diff: 409 != 201&#10;  Use -v to get more diff">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000023B8D567B90&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000023B8D68C720&gt;)
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000023B8D68CEA0&gt;
+
+    async def test_concurrent_registration_and_rotation(isolated, client_for):
+        settings, sessions, identity = isolated
+        async with client_for(create_app(settings)) as client:
+            account = identity()
+            results = await asyncio.gather(
+                *(
+                    client.post(AUTH + "/register", json=account | {"email": email})
+                    for email in (account["email"], account["email"].upper())
+                )
+            )
+&gt;           assert sorted(result.status_code for result in results) == [201, 409]
+E           assert [409, 503] == [201, 409]
+E             
+E             At index 0 diff: 409 != 201
+E             Use -v to get more diff
+
+tests\test_auth_live.py:239: AssertionError</failure></testcase><testcase classname="tests.test_auth_live" name="test_expired_inactive_and_registration_rollback" time="1.548"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000023B8D6B6D10&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000023B8D887880&gt;)
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000023B8D884040&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023B8D8548C0&gt;
+
+    async def test_expired_inactive_and_registration_rollback(isolated, client_for, monkeypatch):
+        settings, sessions, identity = isolated
+        async with client_for(create_app(settings)) as client:
+            failed = identity()
+    
+            def fail_issuance(*args):
+                raise RuntimeError("controlled issuance failure")
+    
+            with monkeypatch.context() as patch:
+                patch.setattr(auth, "issue_pair", fail_issuance)
+                result = await client.post(AUTH + "/register", json=failed)
+                assert result.status_code == 500 and "issuance" not in result.text
+            async with sessions() as db:
+                assert await db.scalar(select(User.id).where(User.email == failed["email"])) is None
+    
+            account = identity()
+&gt;           first = await register(client, account)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_auth_live.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;httpx.AsyncClient object at 0x0000023B8DA0DC10&gt;
+account = {'email': 'econav-test-bf711c7f035e4feda807d28a7a1e2685@example.com', 'full_name': 'Temporary Test User', 'password': '0ZP8NOJ7EOZrh1_sMKesAAotqyoCobNN'}
+extra = {}
+
+    async def register(client, account, **extra):
+        response = await client.post(AUTH + "/register", json=account | extra)
+&gt;       assert response.status_code == 201
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_auth_live.py:60: AssertionError</failure></testcase><testcase classname="tests.test_auth_live" name="test_ownership_preferences_and_logout" time="1.539"><failure message="assert 503 == 201&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">isolated = (Settings(PROJECT_NAME='EcoNav AI', SERVICE_NAME='econav-api', VERSION='0.1.0', API_V1_PREFIX='/api/v1', ENVIRONMENT='...000023B8D803110&gt;, autoflush=True, expire_on_commit=False), &lt;function isolated.&lt;locals&gt;.identity at 0x0000023B8DA3DDA0&gt;)
+client_for = &lt;function client_for.&lt;locals&gt;.client at 0x0000023B8D8318A0&gt;
+
+    async def test_ownership_preferences_and_logout(isolated, client_for):
+        settings, sessions, identity = isolated
+        async with client_for(create_app(settings)) as client:
+            a_account = identity()
+&gt;           a = await register(client, a_account)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_auth_live.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;httpx.AsyncClient object at 0x0000023B8DBAB8F0&gt;
+account = {'email': 'econav-test-93ccb2dc768840189683aa5fc525114d@example.com', 'full_name': 'Temporary Test User', 'password': '6kTSFHezE8DqUMMlMTb73CVoavHrnTAP'}
+extra = {}
+
+    async def register(client, account, **extra):
+        response = await client.post(AUTH + "/register", json=account | extra)
+&gt;       assert response.status_code == 201
+E       assert 503 == 201
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\test_auth_live.py:60: AssertionError</failure></testcase><testcase classname="tests.test_live_database" name="test_live_readiness" time="1.145" /><testcase classname="tests.test_live_database" name="test_live_postgis" time="0.115" /><testcase classname="tests.test_environment_live" name="test_live_database_idempotency_and_forecast_runs" time="0.103" /><testcase classname="tests.test_geospatial_live" name="test_postgis_persistence_activation_and_mobile_contract" time="2.128" /></testsuite></testsuites>

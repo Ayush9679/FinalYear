@@ -1,0 +1,20 @@
+import type { components } from './schema';
+
+export type Point = components['schemas']['Point'];
+export type Mode = NonNullable<components['schemas']['Journey']['mode']>;
+export type User = components['schemas']['UserOut'];
+export type Tokens = components['schemas']['Tokens'];
+export type LoginInput = components['schemas']['Login'];
+export type RegistrationInput = components['schemas']['Registration'];
+export type ResetPasswordInput = components['schemas']['PasswordReset'];
+export type JourneyInput = components['schemas']['Journey'];
+export type DepartureWindowInput = components['schemas']['DepartureWindow'];
+export type PreferencesInput = components['schemas']['PreferencesUpdate'];
+export type GeoJson = { type: 'Feature' | 'FeatureCollection'; geometry?: { type: string; coordinates: unknown }; properties?: Record<string, unknown>; features?: { type: 'Feature'; id?: string; geometry: { type: string; coordinates: unknown }; properties: Record<string, unknown> }[] };
+export type Route = components['schemas']['Route'];
+export type RoutingResult = components['schemas']['RoutingResult'];
+export type StudyArea = components['schemas']['StudySummary'];
+export type PuraSample = { status: 'available' | 'degraded'; route: Route & { departure_time: string }; warnings: string[]; forecast_sources: Record<string, unknown>; forecast_timeline_fingerprint: string };
+export type PuraDepartureResponse = { evaluated_departures: string[]; results: PuraSample[]; unavailable_candidates: { departure_time: string; code: string }[]; best_sampled_departure: string | null; recommendation: string; forecast_timeline_fingerprint: string; limitations: string[] };
+export type SessionState = { session_id: string; session_access_token?: string; status: 'CREATED' | 'ACTIVE' | 'PAUSED' | 'REROUTING' | 'ARRIVED' | 'CANCELLED' | 'EXPIRED'; route_revision: number; state_revision: number; route: Route; remaining_distance_m: number; remaining_duration_seconds: number; progress_percent: number; accumulated_exposure: Record<string, unknown>; remaining_predicted_exposure: Record<string, unknown> | null; exposure_limitations: string; retention: string; instructions: { text: string; distance_m: number }[] };
+export type ApiProblem = { code?: string; message?: string; detail?: string; error?: Partial<components['schemas']['ErrorDetail']> };

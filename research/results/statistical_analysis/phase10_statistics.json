@@ -1,0 +1,58 @@
+{
+  "genuine_phase8_benchmark": {
+    "matched_comparisons": 222,
+    "attempted_od_pairs": 30,
+    "identical_paths": 222,
+    "distinct_paths": 0,
+    "by_strategy": {
+      "balanced": {
+        "paired_rows": 72,
+        "od_pair_clusters": 24,
+        "heat_difference_mean": 0.0,
+        "heat_difference_cluster_bootstrap_95ci": [
+          0.0,
+          0.0
+        ],
+        "pm25_difference_mean": 0.0,
+        "pm25_difference_cluster_bootstrap_95ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "heat": {
+        "paired_rows": 72,
+        "od_pair_clusters": 24,
+        "heat_difference_mean": 0.0,
+        "heat_difference_cluster_bootstrap_95ci": [
+          0.0,
+          0.0
+        ],
+        "pm25_difference_mean": 0.0,
+        "pm25_difference_cluster_bootstrap_95ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "pollution": {
+        "paired_rows": 78,
+        "od_pair_clusters": 26,
+        "heat_difference_mean": 0.0,
+        "heat_difference_cluster_bootstrap_95ci": [
+          0.0,
+          0.0
+        ],
+        "pm25_difference_mean": 0.0,
+        "pm25_difference_cluster_bootstrap_95ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "inference": "Descriptive paired cluster bootstrap; degenerate intervals result from zero observed differences and are not an equivalence test."
+  },
+  "synthetic_experiments": {
+    "od_pairs": 1,
+    "inferential_test": null,
+    "summary": "Single deterministic graph cases support mechanism checks only; no population inference or p-value is appropriate."
+  }
+}

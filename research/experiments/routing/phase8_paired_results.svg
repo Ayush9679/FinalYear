@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="396" viewBox="0 0 820 396">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:Arial,sans-serif;fill:#1f2937}.title{font-size:20px;font-weight:bold}.label{font-size:14px}.small{font-size:12px;fill:#4b5563}</style>
+<text x="40" y="40" class="title">Static-at-departure vs temporal PURA: retained Phase 8 pairs</text>
+<text x="40" y="68" class="small">Same frozen forecast evaluator; each dot marks the identical-route fraction.</text>
+<text x="40" y="120" class="label">balanced</text>
+<line x1="270" y1="115" x2="730" y2="115" stroke="#d1d5db" stroke-width="10" stroke-linecap="round"/>
+<circle cx="730.0" cy="115" r="9" fill="#176b87"/>
+<text x="748" y="120" class="label">72/72 identical</text>
+<text x="40" y="202" class="label">heat</text>
+<line x1="270" y1="197" x2="730" y2="197" stroke="#d1d5db" stroke-width="10" stroke-linecap="round"/>
+<circle cx="730.0" cy="197" r="9" fill="#176b87"/>
+<text x="748" y="202" class="label">72/72 identical</text>
+<text x="40" y="284" class="label">pollution</text>
+<line x1="270" y1="279" x2="730" y2="279" stroke="#d1d5db" stroke-width="10" stroke-linecap="round"/>
+<circle cx="730.0" cy="279" r="9" fill="#176b87"/>
+<text x="748" y="284" class="label">78/78 identical</text>
+<text x="270" y="95" class="small">0%</text><text x="700" y="95" class="small">100%</text>
+<text x="40" y="372" class="small">A route-selection tie in these samples; not evidence that temporal routing has no value in other regimes.</text>
+</svg>

@@ -1,0 +1,13 @@
+# API contract mapping
+
+The client targets the local FastAPI API at `/api/v1`. Endpoint paths and JSON fields below were checked against the repository router implementations and Pydantic schemas (`app/api/v1/endpoints/{auth,users,navigation,routing,environment,geospatial,risk}.py` and `app/schemas/{auth,navigation,routing,environment,geospatial,risk}.py`). No live production schema was requested or contacted.
+
+| Mobile capability | API operations | Contract notes |
+|---|---|---|
+| Account | `/auth/register`, `/login`, `/refresh`, `/logout`, `/logout-all`, `/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password`, `/change-password`, `/sessions`, `/sessions/{id}`, `/users/me`, `/users/me/preferences` | Registration requires `full_name`; new passwords require 15–256 characters; verification/recovery tokens are 32–128 characters; success may be 202/204; refresh tokens rotate and must be serialized. |
+| Study areas and map | `/geospatial/study-areas`, `/coverage`, `/network/edges`, `/features`, `/network/nearest` | Points use `latitude` and `longitude`; GeoJSON coordinates are longitude then latitude; viewport bounds are `west,south,east,north`; no geocoder exists. |
+| Routes | `/routes/modes`, `/compare`, `/optimize`, `/exposure`, `/pura/status`, `/pura/compare`, `/pura/optimize`, `/pura/departure-times` | `Journey` requires origin, destination and a valid study slug; results may be `degraded`, with warnings and nullable modeled exposure metrics. |
+| Layers and environment | `/environment/current`, `/forecast`, `/providers/status`, `/layers`, `/heatmap`, `/pollution-map`, `/road-exposure` | Cache freshness and per-source availability are exposed; snapshots identify freshness, model classification and attribution. |
+| Live navigation | `/navigation/status`, `/sessions`, `/sessions/{id}`, `/sessions/{id}/location`, `/sessions/{id}/{pause,resume,reroute,end}`, `/sessions/{id}/instructions` | Guest requests carry `X-Navigation-Token`; location observations carry sequence and aware timestamp; the API describes raw GPS as ephemeral. Instructions are generic. |
+
+The checked-in `openapi.json` was fetched read-only from the local loopback API (`127.0.0.1:8000/openapi.json`); it declares no server URLs. `src/api/schema.d.ts` is generated from that document with `openapi-typescript`, and app types alias the generated account, route and coverage schemas. Run `npm run check:openapi` to verify the mobile endpoint/method set and required request fields against that document. Refresh it only from the same trusted local API using `npm run integration:local`, then `npm run openapi:types`.

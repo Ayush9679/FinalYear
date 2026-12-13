@@ -1,0 +1,7 @@
+component_weights,thermal,solar,geography,status,edge_ids,distance_m,duration_seconds,heat_exposure,pm25_exposure,heat_coverage,pm25_coverage,limited,runtime_ms,expanded_labels,reason
+baseline,0.6,0.25,0.15,available,"[4, 5]",295.5998416863052,246.333202,31.516410886035484,63.2923753274236,complete,complete,False,0.2598000000944012,4,
+thermal_emphasis,0.8,0.1,0.1,available,"[4, 5]",295.5998416863052,246.333202,28.892396094206095,63.2923753274236,complete,complete,False,0.25379999988217605,4,
+solar_emphasis,0.25,0.6,0.15,available,"[4, 5]",295.5998416863052,246.333202,41.03199365889961,63.2923753274236,complete,complete,False,0.25629999981902074,4,
+geography_emphasis,0.45,0.15,0.4,available,"[4, 5]",295.5998416863052,246.333202,21.52721234694499,63.2923753274236,complete,complete,False,0.2497000004950678,4,
+geography_excluded,0.7,0.3,0,available,"[1, 3]",195.56775137117486,162.973126,37.233407816649695,56.1883137940149,complete,complete,False,0.2776000001176726,4,
+solar_excluded,0.8,0,0.2,available,"[4, 5]",295.5998416863052,246.333202,23.265473920831017,63.2923753274236,complete,complete,False,0.25889999960782006,4,

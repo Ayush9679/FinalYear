@@ -1,0 +1,80 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.5-alpine
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_DB: econav
+      POSTGRES_USER: econav
+      POSTGRES_PASSWORD: local-only-phase11
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U econav -d econav"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build: .
+    init: true
+    stop_grace_period: 30s
+    environment:
+      ENVIRONMENT: development
+      # This non-resolving URL is only a production-endpoint comparison guard.
+      DATABASE_URL: postgresql://econav:unused@protected-placeholder.invalid/econav?sslmode=verify-full
+      MIGRATION_DATABASE_URL: postgresql://econav:local-only-phase11@postgis:5432/econav?sslmode=disable
+      JWT_SECRET_KEY: ${LOCAL_JWT_SECRET_KEY:?Set a temporary LOCAL_JWT_SECRET_KEY in this shell}
+      REDIS_URL: redis://redis:6379/0
+      EMAIL_BACKEND: mailpit
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: "1025"
+      EMAIL_FROM: EcoNav AI <noreply@localhost>
+      ACCOUNT_LINK_BASE_URL: http://localhost:3000/account
+      TRUSTED_HOSTS: "${LOCAL_API_TRUSTED_HOSTS:-[\"localhost\",\"127.0.0.1\",\"api\",\"10.0.2.2\"]}"
+      CORS_ORIGINS: '[]'
+      API_DOCS_ENABLED: "true"
+    ports:
+      - "${LOCAL_API_BIND_ADDRESS:-127.0.0.1}:8000:8000"
+    depends_on:
+      postgis:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgis_data:
+

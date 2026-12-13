@@ -1,0 +1,4 @@
+target,rows,stations,days,valid_from,valid_to,forecast_groups,fingerprint,forecast_availability,verified_publication_rows
+pm25,69628,18,218,2025-12-31T19:30:00+00:00,2026-08-31T18:30:00+00:00,218,6e0f17a7133dda41f155b5c7e2cd779a528da0ecf7cfd5bbc33bc15a595e0d37,retrospective_or_assumption_based,0
+pm10,65667,17,208,2025-12-31T19:30:00+00:00,2026-08-31T18:30:00+00:00,208,58e8dd8f39c53c98c62069aada5b258d98af0cb902e27cb5589585fd3802a211,retrospective_or_assumption_based,0
+air_temperature,11873,12,133,2026-04-11T06:00:00+00:00,2026-08-31T23:30:00+00:00,133,34ae4084120e0ce316e649dd5dc06d8ebb20dad7110efc28a683329911128782,retrospective_or_assumption_based,0

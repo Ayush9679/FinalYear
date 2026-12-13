@@ -1,0 +1,7 @@
+case,status,edge_ids,distance_m,duration_seconds,heat_exposure,pm25_exposure,heat_coverage,pm25_coverage,limited,runtime_ms,expanded_labels,reason
+static_departure,available,"[1, 3]",195.56775137117486,162.973126,271.62187690440953,271.62187690440953,complete,complete,False,0.4061999998157262,5,
+temporal_changing,available,"[4, 5]",295.5998416863052,246.333202,31.516410886035484,63.2923753274236,complete,complete,False,0.33400000029359944,4,
+constant,available,"[1, 3]",195.56775137117486,162.973126,271.62187690440953,271.62187690440953,complete,complete,False,0.36809999983233865,5,
+cool_departure,available,"[4, 5]",295.5998416863052,246.333202,0.0,20.527766783771195,complete,complete,False,0.258100000792183,4,
+forecast_horizon_exhaustion,unavailable,,,,,,unavailable,unavailable,False,0.24359999952139333,3,no_feasible_label
+detour_constrained,available,"[1, 3]",195.56775137117486,162.973126,72.25718729652104,56.1883137940149,complete,complete,False,0.2897000003940775,5,

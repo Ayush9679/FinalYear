@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "EcoNav AI",
+    "slug": "econav-mobile",
+    "scheme": "econav",
+    "version": "0.1.0",
+    "icon": "../EcoNav AI Green Navigation Logo.png",
+    "splash": {
+      "image": "../EcoNav AI Green Navigation Logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-location", { "locationWhenInUsePermission": "EcoNav uses your location to plan and follow a walking route.", "locationAlwaysAndWhenInUsePermission": "EcoNav uses location during an explicitly started navigation session.", "isAndroidBackgroundLocationEnabled": true, "isIosBackgroundLocationEnabled": true }],
+      "@maplibre/maplibre-react-native"
+    ],
+    "android": { "package": "org.econav.mobile", "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "ACCESS_BACKGROUND_LOCATION"] },
+    "ios": { "bundleIdentifier": "org.econav.mobile", "infoPlist": { "UIBackgroundModes": ["location"], "NSLocationWhenInUseUsageDescription": "EcoNav uses your location to plan and follow a walking route.", "NSLocationAlwaysAndWhenInUseUsageDescription": "EcoNav uses location during an explicitly started navigation session." } },
+    "experiments": { "typedRoutes": true }
+  }
+}

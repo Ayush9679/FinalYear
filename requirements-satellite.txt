@@ -1,0 +1,7 @@
+-r requirements-dev.txt
+
+# Optional local Sentinel-2 processing
+rasterio==1.5.2
+affine==3.0.1
+attrs==26.1.0
+pyparsing==3.3.2

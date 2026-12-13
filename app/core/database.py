@@ -1,78 +1,60 @@
-from collections.abc import AsyncGenerator
+import ssl
+from collections.abc import AsyncIterator
 
+import certifi
+from fastapi import Request
 from sqlalchemy import MetaData
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
+from sqlalchemy.engine import URL
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.pool import NullPool
 
-from app.core.config import settings
-
-# ---------- Constraint naming convention ----------
-# Alembic migrations me constraints ke naam predictable rahein,
-# warna autogenerate/downgrade me unnamed constraints pe dikkat aati hai.
-NAMING_CONVENTION = {
-    "ix": "ix_%(column_0_label)s",
-    "uq": "uq_%(table_name)s_%(column_0_name)s",
-    "ck": "ck_%(table_name)s_%(constraint_name)s",
-    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
-    "pk": "pk_%(table_name)s",
-}
+from app.core.config import Settings, is_pooled
 
 
 class Base(DeclarativeBase):
-    """Saare models isi se inherit karenge. Alembic isi ka metadata dekhta hai."""
-
-    metadata = MetaData(naming_convention=NAMING_CONVENTION)
-
-
-# ---------- Engine (poore app me sirf ek) ----------
-# Neon ka pooler (pgbouncer) prepared statements ke saath issue de sakta hai,
-# isliye asyncpg ka statement cache band rakha hai.
-_connect_args = {
-    **settings.db_connect_args,
-    "statement_cache_size": 0,
-    "prepared_statement_cache_size": 0,
-}
-
-engine = create_async_engine(
-    settings.async_database_url,
-    connect_args=_connect_args,
-    echo=(settings.ENVIRONMENT == "dev"),  # dev me SQL logs dikhenge
-    pool_pre_ping=True,   # Neon idle connections todta hai, use se pehle check
-    pool_size=5,          # free tier hai, chhota rakha
-    max_overflow=5,
-    pool_recycle=300,     # 5 min se purane connections recycle
-    pool_timeout=30,
-)
-
-# ---------- Session factory ----------
-AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False,  # async me commit ke baad attributes expire hone se error aata hai
-    autoflush=False,
-)
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(column_0_label)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
+            "ck": "ck_%(table_name)s_%(constraint_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
 
 
-# ---------- FastAPI dependency ----------
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """
-    Har request ko ek session deta hai, kaam ke baad band karta hai.
-    Commit yahan NAHI hota, wo service layer decide karegi.
-    Exception aaye to rollback.
-    """
-    async with AsyncSessionLocal() as session:
+def make_engine(settings: Settings, url: URL, *, migrations: bool = False) -> AsyncEngine:
+    ssl_context = (
+        False
+        if url.query.get("sslmode") == "disable"
+        else ssl.create_default_context(cafile=certifi.where())
+    )
+    pooled = is_pooled(url)
+    pool_options = (
+        {"poolclass": NullPool}
+        if pooled or migrations
+        else {
+            "pool_pre_ping": True,
+            "pool_size": settings.DB_POOL_SIZE,
+            "max_overflow": settings.DB_MAX_OVERFLOW,
+            "pool_timeout": settings.DB_POOL_TIMEOUT,
+            "pool_recycle": settings.DB_POOL_RECYCLE,
+        }
+    )
+    # Neon tracks protocol-level prepared statements on its pooled endpoints.
+    return create_async_engine(
+        url.set(drivername="postgresql+asyncpg", query={}),
+        connect_args={"ssl": ssl_context, "timeout": settings.DB_CONNECT_TIMEOUT},
+        hide_parameters=True,
+        **pool_options,
+    )
+
+
+async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
+    async with request.app.state.sessions() as session:
         try:
             yield session
         except Exception:
             await session.rollback()
             raise
-
-
-# ---------- Shutdown helper ----------
-async def dispose_engine() -> None:
-    """App band hote time saare connections cleanly band karne ke liye."""
-    await engine.dispose()
