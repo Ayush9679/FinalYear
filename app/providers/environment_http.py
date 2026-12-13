@@ -102,6 +102,12 @@ class EnvironmentalHTTP:
             async with asyncio.timeout(deadline):
                 return await self._attempts(url, params, quota, weight, headers, deadline)
         except TimeoutError:
+            logging.getLogger(__name__).warning(
+                "environment provider timeout host=%s product=%s deadline_seconds=%s",
+                httpx.URL(url).host,
+                next((name for name, endpoint in URLS.items() if endpoint == url), "unknown"),
+                deadline,
+            )
             raise ProviderError("PROVIDER_TIMEOUT", transient=True) from None
 
     async def _attempts(
@@ -166,6 +172,11 @@ class EnvironmentalHTTP:
                     raise error
             except httpx.TimeoutException:
                 error = ProviderError("PROVIDER_TIMEOUT", transient=True)
+                logging.getLogger(__name__).warning(
+                    "environment provider attempt timeout host=%s attempt=%s",
+                    httpx.URL(url).host,
+                    attempt + 1,
+                )
             except httpx.HTTPError:
                 error = ProviderError("PROVIDER_UNAVAILABLE", transient=True)
             if attempt < self.settings.ENVIRONMENT_MAX_RETRIES:

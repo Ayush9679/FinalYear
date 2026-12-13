@@ -141,7 +141,13 @@ return 1
         )
 
     async def series(
-        self, product: str, point: Point, *, current: bool, hours: int
+        self,
+        product: str,
+        point: Point,
+        *,
+        current: bool,
+        hours: int,
+        variables: tuple[str, ...] | None = None,
     ) -> Cached[Series]:
         ttl = self.settings.AIR_QUALITY_CACHE_TTL_SECONDS
         if product == "weather":
@@ -152,12 +158,14 @@ return 1
             )
 
         async def load() -> Series:
-            (result,) = await self.meteo.series(product, [point], current=current, hours=hours)
+            (result,) = await self.meteo.series(
+                product, [point], current=current, hours=hours, variables=variables
+            )
             if "no_numeric_data" in result.source.quality_flags:
                 raise ProviderError("NO_PROVIDER_DATA", transient=True)
             return result
 
-        key = (product, point.latitude, point.longitude, current, hours)
+        key = (product, point.latitude, point.longitude, current, hours, variables)
         cached = await self._shared_series(key, ttl, load)
         if current:
             age = (datetime.now(UTC) - cached.data.valid_times[-1]).total_seconds()

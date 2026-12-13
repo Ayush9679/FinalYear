@@ -15,6 +15,11 @@ URLS = {
     "historical_forecast": "https://historical-forecast-api.open-meteo.com/v1/forecast",
     "single_run": "https://single-runs-api.open-meteo.com/v1/forecast",
 }
+SNAPSHOT_WEATHER_VARIABLES = (
+    "temperature_2m",
+    "relative_humidity_2m",
+    "shortwave_radiation",
+)
 
 
 def digest(material: object) -> str:
@@ -157,7 +162,13 @@ async def fetch_background(
                     historical=True,
                 )
             hours = min(72, ceil(max(0, delta) / 3600) + 2) if mode == "forecast" else 1
-            cached = await env.series(product, point, current=mode == "current", hours=hours)
+            cached = await env.series(
+                product,
+                point,
+                current=mode == "current",
+                hours=hours,
+                variables=SNAPSHOT_WEATHER_VARIABLES if product == "weather" else None,
+            )
             return select_background(
                 cached.data,
                 requested,

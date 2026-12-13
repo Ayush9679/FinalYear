@@ -110,6 +110,41 @@ async def test_meteo_normalization(settings, product, classification, resolution
         assert result.source.initialized_at is None and result.lead_seconds is None
 
 
+async def test_snapshot_weather_request_can_select_only_required_variables(settings):
+    requested = None
+
+    def mocked(request):
+        nonlocal requested
+        requested = request.url.params["current"].split(",")
+        payload = meteo_payload("current")
+        payload["current"] = {
+        "time": payload["current"]["time"],
+        "interval": 900,
+        "temperature_2m": 32,
+        "relative_humidity_2m": 45,
+        "shortwave_radiation": 400,
+        }
+
+        payload["current_units"] = {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C",
+        "relative_humidity_2m": "%",
+        "shortwave_radiation": "W/m²",
+        }   
+        return response(payload)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(mocked)) as client:
+        provider = OpenMeteo(EnvironmentalHTTP(client, settings))
+        await provider.series(
+            "weather",
+            [POINT],
+            current=True,
+            variables=("temperature_2m", "relative_humidity_2m", "shortwave_radiation"),
+        )
+    assert requested == ["temperature_2m", "relative_humidity_2m", "shortwave_radiation"]
+
+
 @pytest.mark.parametrize("broken", ["array", "timeline", "multisite", "envelope"])
 async def test_rejects_malformed_payload(settings, broken):
     payload = meteo_payload()
