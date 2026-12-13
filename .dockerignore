@@ -3,6 +3,8 @@
 !app/**
 !alembic/
 !alembic/**
+!scripts/
+!scripts/**
 !alembic.ini
 !requirements.txt
 !Dockerfile
