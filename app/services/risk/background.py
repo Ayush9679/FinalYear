@@ -1,5 +1,5 @@
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from json import dumps
 from math import ceil
@@ -34,16 +34,29 @@ def select_background(
     fresh: bool = True,
 ) -> dict:
     source = series.source.model_dump(mode="json")
-    index = min(
-        range(len(series.valid_times)),
-        key=lambda i: (abs(series.valid_times[i] - requested), series.valid_times[i]),
-    )
+    # Provider timestamps identify the start of the native interval.  A 15-minute
+    # snapshot at 19:45 therefore uses an hourly value stamped 19:00; it is not a
+    # 45-minute temporal gap.  Alignment and freshness are intentionally checked
+    # separately: an interval can contain the request while its source is stale.
+    interval = series.temporal_resolution_seconds
+    containing = [
+        i
+        for i, valid_time in enumerate(series.valid_times)
+        if valid_time <= requested < valid_time + timedelta(seconds=interval)
+    ]
+    if containing:
+        index = containing[0]
+    else:
+        index = min(
+            range(len(series.valid_times)),
+            key=lambda i: (abs(series.valid_times[i] - requested), series.valid_times[i]),
+        )
     valid = series.valid_times[index]
     offset = int((valid - requested).total_seconds())
     age = max(0, int((now - series.source.retrieved_at).total_seconds()))
     flags = list(series.source.quality_flags)
     status = "available"
-    if abs(offset) > 1800:
+    if not containing and abs(offset) > interval / 2:
         status = "unavailable"
         flags.append("temporal_gap")
     elif not historical and (

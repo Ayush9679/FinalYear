@@ -85,6 +85,33 @@ def test_time_alignment_earlier_tie_stale_and_archived_run():
     )
 
 
+def test_hourly_provider_interval_contains_quarter_hour_snapshot_without_relaxing_freshness():
+    series = source(now=NOW)
+    selected = select_background(
+        series,
+        NOW + timedelta(minutes=45),
+        NOW + timedelta(minutes=45),
+        3600,
+        fresh=True,
+    )
+    assert selected["status"] == "available"
+    assert datetime.fromisoformat(
+    selected["valid_at"].replace("Z", "+00:00")
+    ) == NOW
+    assert selected["temporal_offset_seconds"] == -2700
+    assert "temporal_gap" not in selected["source"]["quality_flags"]
+
+    stale = select_background(
+        series,
+        NOW + timedelta(minutes=45),
+        NOW + timedelta(hours=2),
+        3600,
+        fresh=True,
+    )
+    assert stale["status"] == "stale"
+    assert stale["parameters"]["temperature_2m"]["value"] is None
+
+
 @pytest.mark.parametrize("mode", ["current", "forecast", "historical"])
 async def test_provider_modes_and_partial_failure(settings, mode):
     from types import SimpleNamespace

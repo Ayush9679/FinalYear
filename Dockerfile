@@ -9,6 +9,7 @@ RUN apt-get update \
     && pip install -r requirements.txt \
     && useradd --system --uid 10001 --no-create-home econav
 COPY app ./app
+COPY scripts ./scripts
 COPY alembic ./alembic
 COPY alembic.ini ./
 USER 10001
