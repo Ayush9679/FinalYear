@@ -83,6 +83,10 @@ def snapshot_info(request: Request, manifest: dict) -> SnapshotInfo:
     return SnapshotInfo.model_validate(manifest | {"snapshot_freshness": freshness})
 
 
+def has_usable_scores(manifest: dict) -> bool:
+    return manifest.get("summary", {}).get("valid_scores", 0) > 0
+
+
 async def select_manifest(db, slug, identifier=None, at=None, grid_size=None):
     if identifier is not None and at is not None:
         raise AppError(422, "AMBIGUOUS_SNAPSHOT_SELECTION", "Choose a snapshot ID or a timestamp.")
@@ -120,7 +124,11 @@ async def layers(
         pollution_layers=POLLUTION_LAYERS,
         score_legend=LEGEND,
         classification="EHES visualization categories use inclusive upper bounds",
-        usable_snapshot_available=info is not None and info.snapshot_freshness == "fresh",
+        usable_snapshot_available=(
+            info is not None
+            and info.snapshot_freshness == "fresh"
+            and has_usable_scores(manifest)
+        ),
         snapshot=info,
         source_limitations=[
             "Modeled provider-scale background",

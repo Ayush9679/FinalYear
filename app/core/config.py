@@ -153,7 +153,7 @@ class Settings(BaseSettings):
     OPEN_METEO_ENABLED: bool = True
     OPENAQ_ENABLED: bool = False
     OPENAQ_API_KEY: SecretStr | None = None
-    ENVIRONMENT_REQUEST_TIMEOUT_SECONDS: float = Field(default=10, gt=0, le=45)
+    ENVIRONMENT_REQUEST_TIMEOUT_SECONDS: float = Field(default=30, gt=0, le=45)
     ENVIRONMENT_MAX_RETRIES: int = Field(default=2, ge=0, le=3)
     ENVIRONMENT_MAX_CONCURRENT_REQUESTS: int = Field(default=5, ge=1, le=8)
     ENVIRONMENT_CACHE_SIZE: int = Field(default=128, ge=1, le=512)

@@ -11,6 +11,7 @@ from app.services.risk.background import fetch_background, select_background, un
 from app.services.risk.grid import aggregate, make_grid
 from app.services.risk.scoring import Weights, category, components, score, sensitivity
 from app.services.risk.snapshot import build_snapshot, identity
+from app.api.v1.endpoints.risk import has_usable_scores
 
 NOW = datetime(2025, 6, 1, 9, tzinfo=UTC)
 LOCATION = Point(latitude=28.63, longitude=77.21)
@@ -110,6 +111,11 @@ def test_hourly_provider_interval_contains_quarter_hour_snapshot_without_relaxin
     )
     assert stale["status"] == "stale"
     assert stale["parameters"]["temperature_2m"]["value"] is None
+
+
+def test_snapshot_usability_requires_real_ehes_scores_but_not_pollution_metadata():
+    assert not has_usable_scores({"summary": {"valid_scores": 0}})
+    assert has_usable_scores({"summary": {"valid_scores": 1}})
 
 
 @pytest.mark.parametrize("mode", ["current", "forecast", "historical"])

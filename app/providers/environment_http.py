@@ -114,18 +114,26 @@ class EnvironmentalHTTP:
         deadline: float,
     ) -> object:
         error = ProviderError("PROVIDER_UNAVAILABLE", transient=True)
+        deadline_at = monotonic() + deadline
         for attempt in range(self.settings.ENVIRONMENT_MAX_RETRIES + 1):
+            remaining = deadline_at - monotonic()
+            if remaining <= 0:
+                raise ProviderError("PROVIDER_TIMEOUT", transient=True)
             wait = 0.0
             try:
                 async with self.slots:
                     quota.charge(weight)
+                    attempt_timeout = min(20.0, remaining)
                     async with self.client.stream(
                         "GET",
                         url,
                         params=params,
                         headers=headers,
                         follow_redirects=False,
-                        timeout=httpx.Timeout(min(5.0, deadline), connect=min(3.0, deadline)),
+                        timeout=httpx.Timeout(
+                            attempt_timeout,
+                            connect=min(8.0, attempt_timeout),
+                        ),
                     ) as response:
                         status = response.status_code
                         wait = retry_delay(response.headers.get("Retry-After")) or 0
@@ -154,12 +162,18 @@ class EnvironmentalHTTP:
                             error = ProviderError("PROVIDER_UNAVAILABLE", transient=True)
                         else:
                             raise ProviderError("PROVIDER_REJECTED_REQUEST")
-                if wait >= deadline:
+                if wait >= max(0, deadline_at - monotonic()):
                     raise error
             except httpx.TimeoutException:
                 error = ProviderError("PROVIDER_TIMEOUT", transient=True)
             except httpx.HTTPError:
                 error = ProviderError("PROVIDER_UNAVAILABLE", transient=True)
             if attempt < self.settings.ENVIRONMENT_MAX_RETRIES:
-                await asyncio.sleep(max(wait, 0.15 * 2**attempt) + uniform(0, 0.08))
+                remaining = deadline_at - monotonic()
+                if remaining <= 0:
+                    break
+                await asyncio.sleep(min(
+                    remaining,
+                    max(wait, 0.15 * 2**attempt) + uniform(0, 0.08),
+                ))
         raise error

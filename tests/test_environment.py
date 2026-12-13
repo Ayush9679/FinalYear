@@ -274,6 +274,36 @@ async def test_provider_semaphore_and_deadline(settings):
             await EnvironmentalHTTP(client, cfg).meteo("weather", {}, weight=1)
 
 
+async def test_slow_success_uses_bounded_20_second_attempt(settings):
+    async def slow(request):
+        await asyncio.sleep(0.03)
+        return response({"weather": "ok"})
+
+    cfg = settings.model_copy(update={"ENVIRONMENT_REQUEST_TIMEOUT_SECONDS": 0.1})
+    async with httpx.AsyncClient(transport=httpx.MockTransport(slow)) as client:
+        assert await EnvironmentalHTTP(client, cfg).meteo("weather", {}, weight=1) == {
+            "weather": "ok"
+        }
+
+
+async def test_exhausted_timeout_budget_does_not_start_unbounded_retries(settings):
+    calls = 0
+
+    async def slow(request):
+        nonlocal calls
+        calls += 1
+        await asyncio.sleep(0.2)
+        return response({})
+
+    cfg = settings.model_copy(
+        update={"ENVIRONMENT_REQUEST_TIMEOUT_SECONDS": 0.1, "ENVIRONMENT_MAX_RETRIES": 3}
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(slow)) as client:
+        with pytest.raises(ProviderError, match="PROVIDER_TIMEOUT"):
+            await EnvironmentalHTTP(client, cfg).meteo("weather", {}, weight=1)
+    assert calls <= 2
+
+
 async def test_cache_deduplication_expiration_and_stale(monkeypatch):
     now, calls = 0, 0
     monkeypatch.setattr(environment, "monotonic", lambda: now)
